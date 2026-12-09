@@ -1,0 +1,32 @@
+﻿@page
+@model FunkoApp.Pages.Account.Registro
+@{
+    ViewData["Title"] = "Crear cuenta";
+}
+
+<h1>Crear cuenta</h1>
+
+<div asp-validation-summary="All"></div>
+
+<form method="post">
+    <div>
+        <label asp-for="Input.Email"></label>
+        <input asp-for="Input.Email" autocomplete="username" />
+        <span asp-validation-for="Input.Email"></span>
+    </div>
+
+    <div>
+        <label asp-for="Input.Password"></label>
+        <input asp-for="Input.Password" autocomplete="new-password" />
+        <span asp-validation-for="Input.Password"></span>
+    </div>
+
+    <div>
+        <label asp-for="Input.ConfirmPassword"></label>
+        <input asp-for="Input.ConfirmPassword" autocomplete="new-password" />
+        <span asp-validation-for="Input.ConfirmPassword"></span>
+    </div>
+
+    <button type="submit">Crear cuenta</button>
+    <a asp-page="/Account/Login">Ya tengo cuenta</a>
+</form>

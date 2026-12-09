@@ -1,0 +1,77 @@
+﻿@page
+@model FunkoApp.Pages.Carrito.IndexModel
+@{
+ViewData["Title"] = "Carrito";
+}
+
+<h1>Tu carrito</h1>
+
+@if (TempData["Exito"] is string exito)
+{
+<div class="alert alert-success">@exito</div>
+}
+
+@if (TempData["Error"] is string error)
+{
+<div class="alert alert-danger">@error</div>
+}
+
+@if (Model.Lineas.Count == 0)
+{
+<p>Tu carrito está vacío.</p>
+<a class="btn btn-outline-primary" asp-page="/Index">
+    Volver al catálogo
+</a>
+}
+else
+{
+<table class="table">
+    <thead>
+    <tr>
+        <th>Funko</th>
+        <th>Precio</th>
+        <th>Unidades</th>
+        <th>Subtotal</th>
+        <th></th>
+    </tr>
+    </thead>
+    <tbody>
+    @foreach (var linea in Model.Lineas)
+    {
+    <tr>
+        <td>@linea.Nombre</td>
+        <td>@linea.Precio.ToString("C")</td>
+        <td>@linea.Cantidad</td>
+        <td>@linea.Subtotal.ToString("C")</td>
+        <td>
+            <form method="post"
+                  asp-page-handler="Quitar"
+                  asp-route-id="@linea.FunkoId">
+                <button type="submit"
+                        class="btn btn-sm btn-outline-danger">
+                    Quitar
+                </button>
+            </form>
+        </td>
+    </tr>
+    }
+    </tbody>
+</table>
+
+<p>
+    <strong>
+        Total:
+        @Model.Lineas.Sum(linea => linea.Subtotal).ToString("C")
+    </strong>
+</p>
+
+<div class="d-flex gap-2">
+    <a class="btn btn-primary" asp-page="/Compra">Comprar</a>
+
+    <form method="post" asp-page-handler="Vaciar">
+        <button type="submit" class="btn btn-outline-danger">
+            Vaciar carrito
+        </button>
+    </form>
+</div>
+}

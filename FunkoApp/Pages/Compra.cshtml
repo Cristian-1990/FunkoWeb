@@ -1,0 +1,26 @@
+﻿@page
+@model FunkoApp.Pages.CompraModel
+@{
+    ViewData["Title"] = "Finalizar compra";
+}
+
+<h1>Finalizar compra</h1>
+
+<p>Has iniciado sesión como <strong>@User.Identity?.Name</strong>.</p>
+
+<p>
+    Total:
+    <strong>
+        @Model.Lineas.Sum(linea => linea.Subtotal).ToString("C")
+    </strong>
+</p>
+
+<form method="post">
+    <button type="submit" class="btn btn-primary">
+        Confirmar compra
+    </button>
+
+    <a class="btn btn-outline-secondary" asp-page="/Carrito/Index">
+        Volver al carrito
+    </a>
+</form>

@@ -1,0 +1,54 @@
+﻿@page
+@model FunkoApp.Pages.Account.CambiarClaveModel
+@{
+    ViewData["Title"] = "Cambiar contraseña";
+}
+
+<h1>Cambiar contraseña</h1>
+
+@if (TempData["Exito"] is string exito)
+{
+    <div class="alert alert-success">@exito</div>
+}
+
+<div asp-validation-summary="All" class="text-danger"></div>
+
+<form method="post" class="col-md-6">
+    <div class="mb-3">
+        <label asp-for="PasswordActual" class="form-label">
+            Contraseña actual
+        </label>
+        <input asp-for="PasswordActual"
+               class="form-control"
+               autocomplete="current-password" />
+        <span asp-validation-for="PasswordActual" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="NuevaPassword" class="form-label">
+            Nueva contraseña
+        </label>
+        <input asp-for="NuevaPassword"
+               class="form-control"
+               autocomplete="new-password" />
+        <span asp-validation-for="NuevaPassword" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ConfirmarNuevaPassword" class="form-label">
+            Repite la nueva contraseña
+        </label>
+        <input asp-for="ConfirmarNuevaPassword"
+               class="form-control"
+               autocomplete="new-password" />
+        <span asp-validation-for="ConfirmarNuevaPassword" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Cambiar contraseña
+    </button>
+
+    <a class="btn btn-link" asp-page="/Account/MiZona">
+        Volver a Mi zona
+    </a>
+</form>

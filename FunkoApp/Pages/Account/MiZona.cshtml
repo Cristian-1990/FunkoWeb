@@ -1,0 +1,24 @@
+﻿@page
+@model FunkoApp.Pages.Account.MiZonaModel
+@{
+    ViewData["Title"] = "Mi zona";
+}
+
+<h1>Mi zona</h1>
+
+<p>
+    <strong>Correo:</strong>
+    @User.Identity?.Name
+</p>
+
+<p>
+    <strong>Rol:</strong>
+    @(User.IsInRole("Admin") ? "Admin" : "User")
+</p>
+
+<p>
+    <a class="btn btn-outline-primary"
+       asp-page="/Account/CambiarClave">
+        Cambiar contraseña
+    </a>
+</p>

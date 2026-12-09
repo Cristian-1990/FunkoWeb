@@ -27,6 +27,15 @@ public static class DatabaseInitializationExtensions
         }
 
         await context.Database.EnsureCreatedAsync();
+        var identitySeeder = scope.ServiceProvider
+            .GetRequiredService<IdentitySeeder>();
+
+        await identitySeeder.EnsureRolesAsync();
+
+        if (isDevelopment)
+        {
+            await identitySeeder.SeedDevelopmentUsersAsync();
+        }
 
         if (isDevelopment)
         {

@@ -1,4 +1,5 @@
 ﻿using FunkoApp.Shared.Services;
+using FunkoApp.Shared.Services.Cart;
 using FunkoApp.Shared.Services.Storage;
 
 namespace FunkoApp.Shared.Infrastructure;
@@ -17,6 +18,7 @@ public static class ServicesConfig
     {
         services.AddScoped<IFunkoService, FunkoService>();
         services.AddScoped<IStorageService, StorageService>();
+        services.AddScoped<ICartService,CartService>();
         return services;
     }
 }

@@ -10,7 +10,19 @@
         <p class="card-text">@ConIva(Model.PrecioReferencia).ToString("C") (IVA incl.)</p>
     </div>
     <div class="card-footer d-flex gap-2">
+        @if (User.IsInRole("Admin"))
+        {
         <a class="btn btn-sm btn-outline-primary" asp-page="/Editar" asp-route-id="@Model.Id">Editar</a>
         <a class="btn btn-sm btn-outline-danger" asp-page="/Eliminar" asp-route-id="@Model.Id">Eliminar</a>
+        }
+        <form method="post"
+              asp-page="/Carrito/Index"
+              asp-page-handler="Anadir"
+              asp-route-id="@Model.Id">
+            <button type="submit" class="btn btn-sm btn-outline-success">
+                Añadir al carrito
+            </button>
+        </form>
+        
     </div>
 </div>

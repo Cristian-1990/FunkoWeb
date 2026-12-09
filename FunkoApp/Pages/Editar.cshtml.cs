@@ -3,6 +3,7 @@ using FunkoApp.Shared.Mappers;
 using FunkoApp.Shared.Services;
 using FunkoApp.Shared.Services.Storage;
 using FunkoApp.Shared.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -16,6 +17,8 @@ namespace FunkoApp.Pages;
 /// </summary>
 /// <param name="service">Servicio del catálogo.</param>
 /// <param name="storage">Almacenamiento de las imágenes subidas.</param>
+
+[Authorize(Roles = "admin")]
 public class EditarModel(IFunkoService service, IStorageService storage) : PageModel
 {
     /// <summary>Datos del formulario; la vista los pinta con asp-for.</summary>

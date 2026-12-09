@@ -1,6 +1,7 @@
 using FunkoApp.Shared.Dtos;
 using FunkoApp.Shared.Services;
 using FunkoApp.Shared.Services.Storage;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
@@ -13,6 +14,7 @@ namespace FunkoApp.Pages;
 /// </summary>
 /// <param name="service">Servicio del catálogo.</param>
 /// <param name="storage">Almacenamiento de las imágenes subidas.</param>
+[Authorize(Roles = "admin")]
 public class EliminarModel(IFunkoService service, IStorageService storage) : PageModel
 {
     /// <summary>Funko que se va a eliminar, para que la vista enseñe sus datos.</summary>

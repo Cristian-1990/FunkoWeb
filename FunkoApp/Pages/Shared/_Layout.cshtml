@@ -23,10 +23,37 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-page="/Index">Catálogo</a>
                         </li>
+                        
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <form method="post" asp-page="/Account/Salir">
+                                    <button type="submit">
+                                    Salir
+                                    </button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-page ="/Account/Login">Entrar</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text dark" asp-page="/Account/Registro">Crear Cuenta</a>
+                            </li>
+                        }
+
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-page="/Account/MiZona">
+                                Mi zona
+                            </a>
+                        </li>
                         <vc:category-menu />
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/AcercaDe">Acerca de</a>
+                            <a class="nav-link text-dark" asp-page="/AcercaDe">Acerca de</a>
                         </li>
+                        
                     </ul>
                 </div>
             </div>

@@ -1,0 +1,30 @@
+﻿@page
+@model FunkoApp.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Entrar";
+}
+
+<h1>
+    Entrar
+</h1>
+
+<div asp-validation-summary="All"></div>
+
+<form method="post">
+    <input type="hidden" asp-for="Input.ReturnUrl" />
+
+    <div>
+        <label asp-for="Input.Email"></label>
+        <input asp-for="Input.Email" autocomplete="username" />
+        <span asp-validation-for="Input.Email"></span>
+    </div>
+
+    <div>
+        <label asp-for="Input.Password"></label>
+        <input asp-for="Input.Password" autocomplete="current-password" />
+        <span asp-validation-for="Input.Password"></span>
+    </div>
+
+    <button type="submit">Entrar</button>
+    <a asp-page="/Account/Registro">Crear cuenta</a>
+</form>

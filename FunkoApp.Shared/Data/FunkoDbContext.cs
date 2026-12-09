@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using FunkoApp.Shared.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 
 namespace FunkoApp.Shared.Data;
 
@@ -8,7 +9,7 @@ namespace FunkoApp.Shared.Data;
 /// de dependencias y nunca crean uno a mano.
 /// </summary>
 /// <param name="options">Opciones del contexto, las monta la configuración de infraestructura.</param>
-public class FunkoDbContext(DbContextOptions<FunkoDbContext> options) : DbContext(options)
+public class FunkoDbContext(DbContextOptions<FunkoDbContext> options) : IdentityDbContext<AppUser>(options)
 {
     /// <summary>Funkos del catálogo.</summary>
     public DbSet<Funko> Funkos => Set<Funko>();
@@ -19,6 +20,7 @@ public class FunkoDbContext(DbContextOptions<FunkoDbContext> options) : DbContex
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
         modelBuilder.Entity<Category>(entity =>
         {
             entity.ToTable("categorias");

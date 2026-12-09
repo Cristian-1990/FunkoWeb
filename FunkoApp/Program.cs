@@ -1,12 +1,35 @@
+using FunkoApp.Data;
+using FunkoApp.Shared.Data;
 using FunkoApp.Shared.Infrastructure;
+using FunkoApp.Shared.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
+
 
 // Add services to the container.
 builder.Services
     .AddRazorPagesWeb()
     .AddDatabase(builder.Configuration)
-    .AddServices();
+    .AddServices()
+    .AddSessionState(".AspNetCore.Session.FunkoApp");
+
+builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
+    {
+        options.Password.RequiredLength = 4;
+        options.Password.RequireDigit = true;
+        options.Password.RequireLowercase = false;
+        options.Password.RequireNonAlphanumeric = false;
+        options.Password.RequireUppercase = false;
+        options.Lockout.MaxFailedAccessAttempts = 3;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(1);
+        options.User.RequireUniqueEmail = true;
+        
+    })
+    .AddEntityFrameworkStores<FunkoDbContext>()
+    .AddDefaultTokenProviders();
 
 var app = builder.Build();
 await app.InitializeDatabaseAsync(app.Environment.IsDevelopment());
@@ -19,12 +42,20 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+
+
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
+
+
 app.UseHttpsRedirection();
 
 // Sirve los ficheros subidos en ejecución (wwwroot/uploads): MapStaticAssets solo conoce los del build.
 app.UseStaticFiles();
 
 app.UseRouting();
+app.UseSession();
 
 app.UseAuthorization();
 

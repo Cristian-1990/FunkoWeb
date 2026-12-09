@@ -25,6 +25,7 @@ public static class DatabaseConfig
 
         services.AddDbContext<FunkoDbContext>(options => options.UseSqlite(connectionString));
         services.AddScoped<FunkoSeeder>();
+        services.AddScoped<IdentitySeeder>();
 
         return services;
     }
