@@ -4,29 +4,63 @@
     ViewData["Title"] = "Crear cuenta";
 }
 
-<h1>Crear cuenta</h1>
+<section class="account-page account-page-register">
+    <div class="account-card">
+        <div class="account-form-panel">
+            <p class="account-eyebrow account-eyebrow-dark">ÚNETE A FUNKOAPP</p>
+            <h2>Crear cuenta</h2>
+            <p class="account-form-description">
+                Completa los datos para registrarte.
+            </p>
 
-<div asp-validation-summary="All"></div>
+            <div asp-validation-summary="All" class="account-validation"></div>
 
-<form method="post">
-    <div>
-        <label asp-for="Input.Email"></label>
-        <input asp-for="Input.Email" autocomplete="username" />
-        <span asp-validation-for="Input.Email"></span>
+            <form method="post" class="account-form">
+                <div class="account-field">
+                    <label asp-for="Input.Email" class="form-label">
+                        Correo electrónico
+                    </label>
+                    <input asp-for="Input.Email"
+                           class="form-control"
+                           autocomplete="username"
+                           placeholder="nombre@correo.com" />
+                    <span asp-validation-for="Input.Email"
+                          class="account-field-error"></span>
+                </div>
+
+                <div class="account-field">
+                    <label asp-for="Input.Password" class="form-label">
+                        Contraseña
+                    </label>
+                    <input asp-for="Input.Password"
+                           class="form-control"
+                           autocomplete="new-password"
+                           placeholder="Crea una contraseña" />
+                    <span asp-validation-for="Input.Password"
+                          class="account-field-error"></span>
+                </div>
+
+                <div class="account-field">
+                    <label asp-for="Input.ConfirmPassword" class="form-label">
+                        Repetir contraseña
+                    </label>
+                    <input asp-for="Input.ConfirmPassword"
+                           class="form-control"
+                           autocomplete="new-password"
+                           placeholder="Escribe la contraseña otra vez" />
+                    <span asp-validation-for="Input.ConfirmPassword"
+                          class="account-field-error"></span>
+                </div>
+
+                <button type="submit" class="account-submit">
+                    Crear mi cuenta
+                </button>
+            </form>
+
+            <p class="account-switch">
+                ¿Ya tienes cuenta?
+                <a asp-page="/Account/Login">Iniciar sesión</a>
+            </p>
+        </div>
     </div>
-
-    <div>
-        <label asp-for="Input.Password"></label>
-        <input asp-for="Input.Password" autocomplete="new-password" />
-        <span asp-validation-for="Input.Password"></span>
-    </div>
-
-    <div>
-        <label asp-for="Input.ConfirmPassword"></label>
-        <input asp-for="Input.ConfirmPassword" autocomplete="new-password" />
-        <span asp-validation-for="Input.ConfirmPassword"></span>
-    </div>
-
-    <button type="submit">Crear cuenta</button>
-    <a asp-page="/Account/Login">Ya tengo cuenta</a>
-</form>
+</section>

@@ -4,27 +4,53 @@
     ViewData["Title"] = "Entrar";
 }
 
-<h1>
-    Entrar
-</h1>
+<section class="account-page account-page-login">
+    <div class="account-card">
+        <div class="account-form-panel">
+            <p class="account-eyebrow account-eyebrow-dark">ACCESO A TU CUENTA</p>
+            <h2>Iniciar sesión</h2>
+            <p class="account-form-description">
+                Introduce tus datos para continuar.
+            </p>
 
-<div asp-validation-summary="All"></div>
+            <div asp-validation-summary="All" class="account-validation"></div>
 
-<form method="post">
-    <input type="hidden" asp-for="Input.ReturnUrl" />
+            <form method="post" class="account-form">
+                <input type="hidden" asp-for="Input.ReturnUrl" />
 
-    <div>
-        <label asp-for="Input.Email"></label>
-        <input asp-for="Input.Email" autocomplete="username" />
-        <span asp-validation-for="Input.Email"></span>
+                <div class="account-field">
+                    <label asp-for="Input.Email" class="form-label">
+                        Correo electrónico
+                    </label>
+                    <input asp-for="Input.Email"
+                           class="form-control"
+                           autocomplete="username"
+                           placeholder="nombre@correo.com" />
+                    <span asp-validation-for="Input.Email"
+                          class="account-field-error"></span>
+                </div>
+
+                <div class="account-field">
+                    <label asp-for="Input.Password" class="form-label">
+                        Contraseña
+                    </label>
+                    <input asp-for="Input.Password"
+                           class="form-control"
+                           autocomplete="current-password"
+                           placeholder="Escribe tu contraseña" />
+                    <span asp-validation-for="Input.Password"
+                          class="account-field-error"></span>
+                </div>
+
+                <button type="submit" class="account-submit">
+                    Entrar en mi cuenta
+                </button>
+            </form>
+
+            <p class="account-switch">
+                ¿Todavía no tienes cuenta?
+                <a asp-page="/Account/Registro">Crear cuenta</a>
+            </p>
+        </div>
     </div>
-
-    <div>
-        <label asp-for="Input.Password"></label>
-        <input asp-for="Input.Password" autocomplete="current-password" />
-        <span asp-validation-for="Input.Password"></span>
-    </div>
-
-    <button type="submit">Entrar</button>
-    <a asp-page="/Account/Registro">Crear cuenta</a>
-</form>
+</section>

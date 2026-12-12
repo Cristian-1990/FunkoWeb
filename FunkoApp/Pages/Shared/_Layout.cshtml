@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿@inject FunkoApp.Shared.Services.Cart.ICartService Carrito
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8" />
@@ -28,7 +29,7 @@
                         {
                             <li class="nav-item">
                                 <form method="post" asp-page="/Account/Salir">
-                                    <button type="submit">
+                                    <button type="submit" class="menu-logout-link">
                                     Salir
                                     </button>
                                 </form>
@@ -47,6 +48,13 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-page="/Account/MiZona">
                                 Mi zona
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link menu-cart-link" asp-page="/Carrito/Index">
+                                Carrito
+                                <span class="menu-cart-count">@Carrito.TotalUnits</span>
                             </a>
                         </li>
                         <vc:category-menu />
