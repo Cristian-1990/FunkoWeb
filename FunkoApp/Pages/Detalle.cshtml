@@ -1,0 +1,25 @@
+@page "{id:long}"
+@model DetalleModel
+@{
+    ViewData["Title"] = Model.Funko.Nombre;
+}
+
+<h1 class="mb-4">@Model.Funko.Nombre</h1>
+
+<div class="card mb-3" style="max-width: 32rem;">
+    <div class="row g-0">
+        <div class="col-4">
+            <img src="@Model.Funko.Imagen" class="img-fluid rounded-start" alt="Foto de @Model.Funko.Nombre" onerror="this.onerror=null; this.src='/images/funko-sin-imagen.svg'" />
+        </div>
+        <div class="col-8">
+            <div class="card-body">
+                <p class="card-text mb-1"><strong>Categoría:</strong> @Model.Funko.CategoriaNombre</p>
+                <p class="card-text mb-1"><strong>Año:</strong> @Model.Funko.Anio</p>
+                <p class="card-text mb-1"><strong>Precio de referencia:</strong> @Model.Funko.PrecioReferencia.ToString("C")</p>
+                <p class="card-text mb-0 text-muted" data-testid="visitas">Visitas: @Model.Visitas</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<a class="btn btn-outline-secondary" asp-page="/Index">Volver al catálogo</a>
