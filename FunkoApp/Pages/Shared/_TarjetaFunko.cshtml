@@ -3,7 +3,7 @@
     decimal ConIva(decimal precio) => Math.Round(precio * 1.21m, 2);
 }
 <div class="card h-100">
-    <img src="@Model.Imagen" class="card-img-top" alt="Foto de @Model.Nombre" />
+    <img src="@Model.Imagen" class="card-img-top" alt="Foto de @Model.Nombre" onerror="this.onerror=null; this.src='/images/funko-sin-imagen.svg'" />
     <div class="card-body">
         <h5 class="card-title">@Model.Nombre</h5>
         <p class="card-text text-muted">@Model.CategoriaNombre · @Model.Anio</p>

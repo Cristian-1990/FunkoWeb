@@ -21,8 +21,12 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-// Sirve los ficheros subidos en ejecución (wwwroot/uploads): MapStaticAssets solo conoce los del build.
-app.UseStaticFiles();
+// Sirve las imágenes subidas en ejecución: MapStaticAssets solo conoce los ficheros del build.
+// "no-cache" obliga al navegador a preguntar cada vez, así una imagen borrada no se sigue viendo.
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = contexto => contexto.Context.Response.Headers.CacheControl = "no-cache"
+});
 
 app.UseRouting();
 
