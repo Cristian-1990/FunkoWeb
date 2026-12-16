@@ -9,7 +9,7 @@
 Práctica de la unidad 3 de Desarrollo Web en Entorno Servidor (DWES): desarrollo de páginas web dinámicas en .NET.
 
 Es una tienda de Funkos (figuras de vinilo coleccionables) hecha con **Razor Pages**: un catálogo
-que se puede buscar y filtrar por categoría, con alta, edición y eliminación de Funkos y subida de su imagen.
+que se puede buscar y filtrar por categoría, con alta, edición y eliminación de Funkos (solo para el administrador) y subida de su imagen, cuentas de usuario, carrito de la compra y contador de visitas por Funko.
 
 **Autores:** Cristian Álvarez · Jesús Cobo
 
@@ -22,6 +22,11 @@ que se puede buscar y filtrar por categoría, con alta, edición y eliminación 
 - **Una página por categoría**, a la que se llega desde el menú. El menú sale de la base de datos: si se añade una categoría, aparece sola.
 - **Crear, editar y eliminar** Funkos. Editar y eliminar tienen su propia página, que muestra los datos del Funko.
 - **Imagen del Funko**, opcional. Si no se sube ninguna se usa una por defecto. Al editar con otra imagen se borra la anterior del disco, y al eliminar el Funko se borra también su fichero.
+- **Ficha de cada Funko** (`/Detalle/{id}`) con un **contador de visitas** que vive en la sesión: cada navegador cuenta las suyas, y si borra la cookie o entra en incógnito, empieza otra vez en 1.
+- **Cuentas con ASP.NET Core Identity**: Crear Cuenta, Login, Salir, **Mi Zona** (muestra el correo y el rol) y cambio de contraseña. Hay dos roles, `User` (el de quien se registra) y `Admin`.
+- **Permisos:** solo el `Admin` puede crear, editar y eliminar Funkos; quien no lo sea ve la página de acceso denegado, y quien no haya entrado va al Login.
+- **Carrito y compra:** cualquiera puede añadir Funkos y ver su carrito (se guarda en la sesión). Para **Comprar** hay que haber entrado; si no, se va al Login y, al entrar, se vuelve a la compra. La compra es de demostración: no cobra nada y vacía el carrito.
+- **Localización** a medias: hay recursos en español e inglés, pero solo el título del catálogo pasa por el localizador y no hay tercer idioma.
 - **Acerca de**, con la ficha de GitHub de los autores.
 - Cabecera con la navegación y pie de página (2DAW · 2026) comunes a todas las páginas.
 
@@ -41,6 +46,17 @@ que se puede buscar y filtrar por categoría, con alta, edición y eliminación 
 | ★ Limpiar en el formulario | Botón "Limpiar" de `Pages/Crear.cshtml` |
 | Footer 2DAW 2026 | `_Layout.cshtml` |
 
+Y la de la **pizarra del 3 de diciembre**, con lo que se añadió después:
+
+| Pizarra | Dónde está |
+|---------|------------|
+| Autenticación y autorización: USER / ADMIN | `AppUser` (Identity) y los roles que crea `IdentitySeeder` |
+| Nuevo, Actualizar y Borrar: solo visibles para Admin | `[Authorize(Roles = "Admin")]` en `Crear`, `Editar` y `Eliminar` |
+| Crear Cuenta · Login · LogOut | `Pages/Account/Registro`, `Login` y `Salir` |
+| Mi Zona: ver datos y cambiar contraseña | `Pages/Account/MiZona` y `CambiarClave` |
+| Comprar → ver, pero si no está autenticado → Login | `Pages/Compra` con `[Authorize]`; el carrito (`Pages/Carrito`) es público |
+| ★ Contador de visitas por Funko (apuntes del profesor, práctica 03 punto 10) | `Pages/Detalle` y la sesión |
+
 ---
 
 ## 🏗️ Arquitectura
@@ -49,16 +65,21 @@ Las páginas solo se ocupan de la presentación. El negocio, los datos y el alma
 
 ```mermaid
 flowchart LR
-    Navegador([Navegador]) --> Paginas["Razor Pages<br/>Index · Categoria · Crear · Editar · Eliminar · AcercaDe"]
+    Navegador([Navegador]) --> Paginas["Razor Pages<br/>Index · Categoria · Detalle · Crear · Editar · Eliminar<br/>Carrito · Compra · Account/* · AcercaDe"]
     Paginas --> Servicio[IFunkoService]
+    Paginas --> Carro[ICartService]
+    Paginas --> Identidad["UserManager · SignInManager<br/>(Identity)"]
     Paginas --> Almacen[IStorageService]
+    Carro --> Sesion[("Sesión<br/>(memoria del servidor)")]
+    Paginas -.->|contador de visitas| Sesion
     Servicio --> Contexto[FunkoDbContext]
+    Identidad --> Contexto
     Contexto --> BD[(SQLite)]
-    Almacen --> Disco[("wwwroot/uploads/funkos")]
-    Semilla[FunkoSeeder] -.->|solo en Development| Contexto
+    Almacen --> Disco[("wwwroot/images/funkos")]
+    Semilla["FunkoSeeder e IdentitySeeder"] -.->|solo en Development| Contexto
 ```
 
-Una página nunca toca la base de datos ni el disco: pide al servicio y al almacén, y pinta lo que le devuelven.
+Una página nunca toca la base de datos ni el disco: pide al servicio y al almacén, y pinta lo que le devuelven. El carrito y el contador de visitas no están en la base de datos: viven en la sesión, que el navegador identifica con una cookie (`.AspNetCore.Session.FunkoApp`, `HttpOnly`) y caduca a los 20 minutos sin actividad.
 El servicio devuelve DTOs, nunca la entidad, así que la vista no conoce el modelo de la base de datos.
 
 ### Modelo de datos
@@ -83,6 +104,8 @@ erDiagram
 ```
 
 El nombre del Funko y el de la categoría son únicos. Una categoría con Funkos no se puede borrar.
+
+Las cuentas las gestiona **ASP.NET Core Identity** en la misma base de datos: `FunkoDbContext` hereda de `IdentityDbContext<AppUser>`, así que además de estas dos tablas están las de usuarios y roles. La contraseña pide 4 caracteres como mínimo y un dígito, y el correo debe ser único.
 
 ### Qué pasa al editar un Funko con una imagen nueva
 
@@ -119,9 +142,17 @@ Si el almacén rechaza la imagen, no se llega a llamar al servicio. Si el servic
 |------|--------|----------|
 | `/` | `Index` | Catálogo y buscador (`?busqueda=`) |
 | `/Categoria/{id}` | `Categoria` | Funkos de una categoría; 404 si no existe |
-| `/Crear` | `Crear` | Formulario de alta |
-| `/Editar/{id}` | `Editar` | Formulario precargado; el `id` va en la ruta |
-| `/Eliminar/{id}` | `Eliminar` | Muestra los datos y pide confirmar; el borrado es un POST |
+| `/Detalle/{id}` | `Detalle` | Ficha del Funko y su contador de visitas; si no existe, vuelve a la portada con un aviso |
+| `/Crear` | `Crear` | Formulario de alta. **Solo Admin** |
+| `/Editar/{id}` | `Editar` | Formulario precargado; el `id` va en la ruta. **Solo Admin** |
+| `/Eliminar/{id}` | `Eliminar` | Muestra los datos y pide confirmar; el borrado es un POST. **Solo Admin** |
+| `/Carrito` | `Carrito/Index` | Ver el carrito, añadir, quitar y vaciar. Público |
+| `/Compra` | `Compra` | Resumen y confirmación de la compra. **Hay que haber entrado** |
+| `/Account/Login` | `Account/Login` | Entrar; si venías de otra página, vuelve a ella |
+| `/Account/Registro` | `Account/Registro` | Crear cuenta (rol `User`) y entrar |
+| `/Account/Salir` | `Account/Salir` | Cerrar sesión (POST) |
+| `/Account/MiZona` | `Account/MiZona` | Correo y rol del usuario. **Hay que haber entrado** |
+| `/Account/CambiarClave` | `Account/CambiarClave` | Cambiar la contraseña. **Hay que haber entrado** |
 | `/AcercaDe` | `AcercaDe` | Ficha de los autores |
 
 Los formularios son `POST` con token antifalsificación, y siguen el patrón Post-Redirect-Get: tras un alta, una edición o un borrado correctos se redirige a la portada con el aviso en `TempData`.
@@ -134,24 +165,29 @@ Los formularios son `POST` con token antifalsificación, y siguen el patrón Pos
 FunkoApp.slnx
 ├── FunkoApp/                       Razor Pages: lo que ve el usuario
 │   ├── Pages/
-│   │   ├── Index, Categoria, Crear, Editar, Eliminar, AcercaDe
+│   │   ├── Index, Categoria, Detalle, Crear, Editar, Eliminar, Compra, AcercaDe
+│   │   ├── Account/                Login, Registro, Salir, MiZona, CambiarClave, AccessDenied
+│   │   ├── Carrito/                Index
 │   │   └── Shared/                 _Layout, _TarjetaFunko, _FormularioFunko y el componente CategoryMenu
 │   ├── ViewComponents/             CategoryMenuViewComponent
-│   ├── wwwroot/images/             imagen por defecto
+│   ├── wwwroot/images/             imagen por defecto y las de los Funkos (images/funkos)
 │   └── Program.cs                  índice de llamadas: solo configura y arranca
 ├── FunkoApp.Shared/                Negocio, datos y almacenamiento
 │   ├── Binders/                    DecimalModelBinder
-│   ├── Data/                       FunkoDbContext (Fluent API) y la semilla
+│   ├── Data/                       FunkoDbContext (Fluent API) y las semillas (Funkos e Identity)
 │   ├── Dtos/                       FunkoDto, CategoryDto
-│   ├── Infrastructure/             DatabaseConfig, ServicesConfig, MvcConfig, inicialización de la BD
+│   ├── Extension/                  Guardar y leer objetos en la sesión (SetJson, GetJson)
+│   ├── Infrastructure/             Configuración de BD, servicios, MVC, sesión, localización, caché y compresión, e inicialización de la BD
 │   ├── Mappers/                    entidad → DTO y formulario ↔ entidad
-│   ├── Models/                     Funko, Category
+│   ├── Models/                     Funko, Category, AppUser y Cart/CartLine
 │   ├── Services/                   IFunkoService y FunkoService
+│   │   ├── Cart/                   ICartService y CartService (el carrito, en la sesión)
 │   │   └── Storage/                IStorageService, StorageService y StorageResult
-│   └── ViewModels/                 FunkoFormViewModel
+│   └── ViewModels/                 FunkoFormViewModel y el formulario de registro
 ├── FunkoApp.Test/                  Pruebas
 │   ├── Binders/ Mappers/ Services/ Pages/
-│   └── Integration/                La aplicación real por HTTP
+│   ├── Integration/                La aplicación real por HTTP
+│   └── E2E/                        Playwright: un navegador real contra la aplicación arrancada
 └── docs/diseno.md                  Diseño en papel
 ```
 
@@ -172,8 +208,9 @@ Escucha en http://localhost:5147.
 
 ### Qué verás al arrancar
 
-En **Development** la aplicación borra `funkos.db` y lo recrea en cada arranque, con tres categorías (Tenistas, Marvel y Dragon Ball) y 15 Funkos de ejemplo. Los años y precios de la semilla son inventados.
-En cualquier otro entorno solo crea el esquema si no existe y no siembra nada.
+En **Development** la aplicación borra `funkos.db` y lo recrea en cada arranque, con tres categorías (Tenistas, Marvel y Dragon Ball) y 19 Funkos de ejemplo. Los años y precios de la semilla son inventados.
+También crea los roles `Admin` y `User` y **una cuenta de administrador de desarrollo**, cuyo correo y clave están en las constantes de `IdentitySeeder` (`FunkoApp.Shared/Data/Seed`). Con ella se prueban Crear, Editar y Eliminar.
+En cualquier otro entorno solo crea el esquema si no existe, crea los roles y no siembra nada más: **no hay cuenta de administrador**.
 
 ---
 
@@ -184,7 +221,7 @@ Todo está en `FunkoApp/appsettings.json`.
 ```json
 {
   "Storage": {
-    "UploadPath": "uploads",
+    "UploadPath": "images",
     "MaxFileSize": 5242880,
     "AllowedExtensions": [ ".jpg", ".jpeg", ".png", ".gif" ]
   }
@@ -194,11 +231,11 @@ Todo está en `FunkoApp/appsettings.json`.
 | Clave | Para qué | Por defecto |
 |-------|----------|-------------|
 | `ConnectionStrings:DefaultConnection` | Fichero SQLite | `Data Source=funkos.db` |
-| `Storage:UploadPath` | Carpeta de subidas, dentro de `wwwroot` | `uploads` |
+| `Storage:UploadPath` | Carpeta de subidas, dentro de `wwwroot` | `images` |
 | `Storage:MaxFileSize` | Tamaño máximo por imagen, en bytes | 5 MB |
 | `Storage:AllowedExtensions` | Extensiones admitidas | jpg, jpeg, png, gif |
 
-Las imágenes subidas se guardan en `wwwroot/uploads/funkos`. Esa carpeta no se sube a git.
+Las imágenes subidas se guardan en `wwwroot/images/funkos`, junto a las de la semilla. Esa carpeta **sí está en git** (el `.gitignore` solo excluye `wwwroot/uploads`), así que una imagen subida en pruebas aparece como fichero nuevo sin versionar y no hay que añadirla.
 
 ---
 
@@ -294,7 +331,7 @@ No basta con comprobar lo que devuelve una página: se comprueba también **a qu
 
 Las pruebas de integración arrancan la aplicación real en memoria, con páginas, servicios, EF y SQLite de verdad, y la usan con un `HttpClient` que se comporta como un navegador: guarda cookies, saca el token antifalsificación de cada formulario y no sigue las redirecciones solas, para poder comprobarlas.
 
-Cada clase trabaja en una carpeta temporal con su propia base de datos y su propio `wwwroot`, que se borran al terminar: no tocan el `funkos.db` ni los `uploads` del proyecto. El entorno es `Testing`, que crea el esquema pero no siembra datos; los pone cada prueba.
+Cada clase trabaja en una carpeta temporal con su propia base de datos y su propio `wwwroot`, que se borran al terminar: no tocan el `funkos.db` ni las imágenes del proyecto. El entorno es `Testing`, que crea el esquema pero no siembra datos; los pone cada prueba.
 
 Cubren, entre otras cosas: el flujo completo de crear, editar y eliminar con imagen (con el fichero comprobado en disco), el rechazo de un `.png` con contenido falso y de un `.exe`, el nombre repetido, el 400 de un POST sin token, y que un `<script>` dentro de un nombre se escapa.
 
@@ -399,7 +436,7 @@ Dicho claro, para que no haya sorpresas:
 
 - **Pendiente o a medias:** Docker, la publicación y la integración continua no existen todavía. La internacionalización tiene recursos en español e inglés, pero solo un texto (el título del catálogo) pasa por el localizador, y no hay tercer idioma. La caché y la compresión están configuradas en `Program.cs`, pero ninguna página usa `[OutputCache]`: solo la plantilla de la página de error lleva `[ResponseCache]`.
 - **De la práctica escrita pero no de la pizarra:** el Tag Helper del sello "nuevo", las etiquetas y el estado `Activo`. `EsNovedad` y `Activo` están en el modelo, pero `Activo` no se usa y `EsNovedad` se guarda sin mostrarse en ninguna parte.
-- **Imágenes huérfanas en Development:** la base de datos se recrea en cada arranque, pero `wwwroot/uploads` no se limpia, así que las imágenes de ejecuciones anteriores quedan sueltas. Fuera de Development la base de datos no se borra al arrancar, así que no se acumulan por esta causa.
+- **Imágenes huérfanas en Development:** la base de datos se recrea en cada arranque, pero `wwwroot/images/funkos` no se limpia, así que las imágenes subidas de ejecuciones anteriores quedan sueltas. Fuera de Development la base de datos no se borra al arrancar, así que no se acumulan por esta causa.
 - **Sin migraciones de EF Core:** el esquema se crea con `EnsureCreated`. Vale para este proyecto, no para uno que evolucione.
 - **Sin paginación:** el catálogo carga todos los Funkos.
 - **"Limpiar" solo existe en Crear:** en Editar el formulario viene relleno y la pizarra no deja claro qué significaría limpiarlo.
