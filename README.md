@@ -301,6 +301,72 @@ Cubren, entre otras cosas: el flujo completo de crear, editar y eliminar con ima
 
 Se comprobó también que las pruebas detectan un fallo real: al desactivar a propósito el borrado de la imagen vieja, fallan justo las pruebas que deben.
 
+### ★ Pruebas de navegador con Playwright (E2E)
+
+Son las de la pizarra del 9 de diciembre: **Login**, **Comprar Funko** y **Crear Funko con imagen**, más una de portada (apuntes 24.3.2 y 24.3.5). Abren un Chromium de verdad, usan la aplicación ya arrancada y comprueban lo que se ve. Viven en `FunkoApp.Test/E2E` y llevan la etiqueta `E2E` (chuleta `00-comandos.md` del profesor, sección 7), para poder ejecutarlas aparte del resto.
+
+| Prueba | Qué hace el robot |
+|--------|-------------------|
+| Portada | Abre el catálogo y comprueba que se ve un Funko de la semilla |
+| Login | Entra con la cuenta Admin y ve **Salir** en la barra; con una clave mala ve el aviso y no entra |
+| Comprar Funko | Sin sesión añade un Funko al carrito y **Comprar** lo manda al Login; entra, vuelve a la compra y la completa |
+| Crear Funko con imagen | Como Admin rellena el formulario, sube una foto y comprueba que el Funko aparece en el catálogo con ella |
+
+**Instalación, una sola vez por equipo.** Descarga Chromium (unos 150 MB) en el perfil del usuario, no en el proyecto:
+
+```powershell
+dotnet build FunkoApp.Test
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\FunkoApp.Test\bin\Debug\net10.0\playwright.ps1 install chromium
+```
+
+**Cómo se ejecutan.** Las pruebas **no arrancan la aplicación**: van contra la que ya está escuchando en `http://localhost:5147` (apunte 24.3.3), y en **Development**, porque necesitan la cuenta Admin y los Funkos que siembra el seeder. El orden importa, porque con la aplicación arrancada no se puede compilar (bloquea `FunkoApp.Shared.dll`):
+
+1. Parar la aplicación si estaba corriendo.
+2. Compilar:
+
+```powershell
+dotnet build FunkoApp.Test
+```
+
+3. Arrancarla sin recompilar, en otra terminal:
+
+```powershell
+$env:ASPNETCORE_ENVIRONMENT = 'Development'; dotnet run --no-build --project FunkoApp --no-launch-profile --urls http://localhost:5147
+```
+
+4. Lanzar solo las E2E, sin recompilar:
+
+```powershell
+dotnet test --no-build --filter "TestCategory=E2E"
+```
+
+Para **ver el navegador** hay que pedir ventana, y después vaciar la variable, porque si se queda puesta en la terminal se aplica a todo lo que se lance a continuación:
+
+```powershell
+$env:HEADED = '1'; dotnet test --no-build --filter "TestCategory=E2E"
+```
+
+```powershell
+$env:HEADED = ''
+```
+
+Sin la aplicación arrancada, las E2E fallan con `ERR_CONNECTION_REFUSED`. Para ejecutar todo lo demás sin ellas:
+
+```powershell
+dotnet test --filter "TestCategory!=E2E"
+```
+
+**Lo que conviene saber:**
+
+- **Sin secretos en las pruebas** (24.6): el correo y la clave del Admin se leen de las constantes de `IdentitySeeder`, no se copian.
+- **Crear Funko deja datos de verdad:** un Funko y su foto en `wwwroot/images/funkos`, carpeta que el `.gitignore` no cubre. Por eso la prueba **borra lo que crea**, también si falla a mitad, y la página de Eliminar borra la foto del disco. El nombre lleva un identificador único para no chocar entre ejecuciones.
+- **Se comprobó que detectan fallos:** con una clave mala, un Funko inexistente o una extensión de imagen equivocada, las pruebas caen donde deben.
+- **Decisiones nuestras (★):** la orden `TestCategory!=E2E` (es la del profesor, al revés); subir la foto como un PNG de 1×1 píxel creado en memoria, sin fichero en el repositorio; y localizar la tarjeta de un Funko por su clase `.card` y su nombre, porque la tarjeta no tiene identificador y no tocamos su código para añadirlo.
+- **Ver el carrito no exige sesión; comprar sí.** Es nuestra lectura de la pizarra del 3 de diciembre.
+
 ---
 
 ## 🧰 Tecnologías
