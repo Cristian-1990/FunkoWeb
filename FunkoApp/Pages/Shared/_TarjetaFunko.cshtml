@@ -10,6 +10,7 @@
         <p class="card-text">@ConIva(Model.PrecioReferencia).ToString("C") (IVA incl.)</p>
     </div>
     <div class="card-footer d-flex gap-2">
+        <a class="btn btn-sm btn-outline-secondary" asp-page="/Detalle" asp-route-id="@Model.Id">Ver ficha</a>
         @if (User.IsInRole("Admin"))
         {
         <a class="btn btn-sm btn-outline-primary" asp-page="/Editar" asp-route-id="@Model.Id">Editar</a>
