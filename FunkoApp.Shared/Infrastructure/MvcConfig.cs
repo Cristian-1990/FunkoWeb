@@ -21,7 +21,10 @@ public static class MvcConfig
             {
                 // En primera posición: gana al binder por defecto, que usa la cultura del hilo.
                 options.ModelBinderProviders.Insert(0, new DecimalModelBinderProvider());
-            });
+            })
+            .AddViewLocalization()
+            .AddDataAnnotationsLocalization();
+            ;
 
         return services;
     }
