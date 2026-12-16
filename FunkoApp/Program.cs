@@ -44,20 +44,19 @@ if (!app.Environment.IsDevelopment())
 
 
 
-app.UseRouting();
-app.UseAuthentication();
-app.UseAuthorization();
-
-
 app.UseHttpsRedirection();
 
 // Sirve las imágenes subidas en ejecución: MapStaticAssets solo conoce los ficheros del build.
 // "no-cache" obliga al navegador a preguntar cada vez, así una imagen borrada no se sigue viendo.
+// Va antes de UseRouting: si el enrutador se adelanta, la imagen sale sin esta cabecera.
 app.UseStaticFiles(new StaticFileOptions
 {
     OnPrepareResponse = contexto => contexto.Context.Response.Headers.CacheControl = "no-cache"
 });
 
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseSession();
 
 app.MapStaticAssets();
