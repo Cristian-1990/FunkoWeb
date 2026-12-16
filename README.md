@@ -3,7 +3,7 @@
 ![.NET](https://img.shields.io/badge/.NET-10-512BD4?style=flat-square&logo=dotnet&logoColor=white)
 ![C#](https://img.shields.io/badge/C%23-14-239120?style=flat-square&logo=csharp&logoColor=white)
 ![Razor Pages](https://img.shields.io/badge/Razor%20Pages-ASP.NET%20Core-512BD4?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-115%20passing-2ea44f?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-145%20passing-2ea44f?style=flat-square)
 ![SQLite](https://img.shields.io/badge/EF%20Core-SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white)
 
 Práctica de la unidad 3 de Desarrollo Web en Entorno Servidor (DWES): desarrollo de páginas web dinámicas en .NET.
@@ -273,19 +273,20 @@ Los tipos van en inglés (`Funko`, `Category`) y las propiedades en español (`N
 ## ✅ Tests
 
 ```powershell
-dotnet test
+dotnet test --filter "TestCategory!=E2E"
 ```
 
-**115 pruebas**, todas en verde. Siguen el patrón AAA, con las clases anidadas `CasosPositivos` y `CasosNegativos`.
+**139 pruebas**, todas en verde, más **6 de navegador (E2E)** que necesitan la aplicación arrancada y se explican más abajo. Por eso la orden de arriba las excluye: un `dotnet test` a secas también las lanzaría y fallarían sin la aplicación. Siguen el patrón AAA, con las clases anidadas `CasosPositivos` y `CasosNegativos`.
 
 | Nivel | Pruebas | Qué comprueban |
 |-------|:-------:|----------------|
 | Servicio de catálogo | 21 | Consulta, alta, edición y borrado contra EF Core en memoria, con una base de datos nueva por prueba |
-| Almacenamiento | 20 | Sobre una carpeta temporal real: tipos, tamaños, firmas, rutas trucadas y borrado seguro |
+| Almacenamiento | 21 | Sobre una carpeta temporal real: tipos, tamaños, firmas, rutas trucadas y borrado seguro |
 | Binder de decimales | 12 | Coma y punto, valores vacíos y formas rechazadas |
 | Mappers | 10 | Entidad, DTO y formulario |
 | Páginas (`PageModel`) | 22 | Con servicio y almacén simulados con Moq |
-| **Integración** | 30 | La aplicación real por HTTP |
+| **Integración** | 53 | La aplicación real por HTTP: catálogo, alta, edición y borrado, permisos de Admin y contador de visitas |
+| **E2E (Playwright)** | 6 | Un navegador real contra la aplicación arrancada |
 
 No basta con comprobar lo que devuelve una página: se comprueba también **a quién llama y a quién no**. Por ejemplo, que un formulario inválido no llega al servicio, que el `GET` de Eliminar no borra nada, o que la imagen vieja solo se borra tras guardar los cambios (`Times.Never` es lo único que detecta que un cortocircuito se ha roto).
 
@@ -396,10 +397,10 @@ dotnet test --filter "TestCategory!=E2E"
 
 Dicho claro, para que no haya sorpresas:
 
-- **Fuera del temario que cubrimos (hasta el punto 16):** usuarios e Identity, cesta y estado, internacionalización, caché, Docker, integración continua y pruebas de navegador con Playwright.
+- **Pendiente o a medias:** Docker, la publicación y la integración continua no existen todavía. La internacionalización tiene recursos en español e inglés, pero solo un texto (el título del catálogo) pasa por el localizador, y no hay tercer idioma. La caché y la compresión están configuradas en `Program.cs`, pero ninguna página usa `[OutputCache]`: solo la plantilla de la página de error lleva `[ResponseCache]`.
 - **De la práctica escrita pero no de la pizarra:** el Tag Helper del sello "nuevo", las etiquetas y el estado `Activo`. `EsNovedad` y `Activo` están en el modelo, pero `Activo` no se usa y `EsNovedad` se guarda sin mostrarse en ninguna parte.
 - **Imágenes huérfanas en Development:** la base de datos se recrea en cada arranque, pero `wwwroot/uploads` no se limpia, así que las imágenes de ejecuciones anteriores quedan sueltas. Fuera de Development la base de datos no se borra al arrancar, así que no se acumulan por esta causa.
 - **Sin migraciones de EF Core:** el esquema se crea con `EnsureCreated`. Vale para este proyecto, no para uno que evolucione.
 - **Sin paginación:** el catálogo carga todos los Funkos.
 - **"Limpiar" solo existe en Crear:** en Editar el formulario viene relleno y la pizarra no deja claro qué significaría limpiarlo.
-- **Cobertura de código no medida:** hay 115 pruebas, pero no se ha calculado el porcentaje.
+- **Cobertura de código no medida:** hay 145 pruebas (139 más 6 E2E), pero no se ha calculado el porcentaje.
