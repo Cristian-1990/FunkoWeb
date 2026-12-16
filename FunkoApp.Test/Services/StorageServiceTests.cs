@@ -46,14 +46,14 @@ public class StorageServiceTests
         }
     }
 
-    private StorageService CrearServicio(long maxBytes = 1024 * 1024)
+    private StorageService CrearServicio(long maxBytes = 1024 * 1024, string carpetaSubidas = "uploads")
     {
         var entorno = new Mock<IWebHostEnvironment>();
         entorno.SetupGet(e => e.WebRootPath).Returns(_wwwroot);
 
         var valores = new Dictionary<string, string?>
         {
-            ["Storage:UploadPath"] = "uploads",
+            ["Storage:UploadPath"] = carpetaSubidas,
             ["Storage:MaxFileSize"] = maxBytes.ToString(),
             ["Storage:AllowedExtensions:0"] = ".jpg",
             ["Storage:AllowedExtensions:1"] = ".jpeg",
@@ -236,6 +236,23 @@ public class StorageServiceTests
             var servicio = CrearServicio();
             var porDefecto = Path.Combine(_wwwroot, "images", "funko-sin-imagen.svg");
             Directory.CreateDirectory(Path.GetDirectoryName(porDefecto)!);
+            File.WriteAllText(porDefecto, "<svg/>");
+
+            // Act
+            var borrado = servicio.DeleteFile("/images/funko-sin-imagen.svg");
+
+            // Assert
+            borrado.Should().BeFalse();
+            File.Exists(porDefecto).Should().BeTrue();
+        }
+
+        [Test]
+        public void DeleteFile_ConAlmacenEnImages_NoBorraLaImagenPorDefecto()
+        {
+            // Arrange
+            var servicio = CrearServicio(carpetaSubidas: "images");
+            Directory.CreateDirectory(Path.Combine(_wwwroot, "images"));
+            var porDefecto = Path.Combine(_wwwroot, "images", "funko-sin-imagen.svg");
             File.WriteAllText(porDefecto, "<svg/>");
 
             // Act

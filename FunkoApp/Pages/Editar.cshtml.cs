@@ -13,7 +13,7 @@ namespace FunkoApp.Pages;
 /// <summary>
 /// Página de edición de Funko. El identificador llega en la ruta (<c>/Editar/3</c>):
 /// el GET precarga el formulario con él y el POST lo usa para saber qué Funko actualizar.
-/// Si se sube una imagen nueva, la anterior se borra del disco.
+/// Si se sube una imagen nueva, la anterior se conserva en disco.
 /// </summary>
 /// <param name="service">Servicio del catálogo.</param>
 /// <param name="storage">Almacenamiento de las imágenes subidas.</param>
@@ -58,7 +58,7 @@ public class EditarModel(IFunkoService service, IStorageService storage) : PageM
     /// <returns>La propia página con los errores si los hay; redirección a la portada si se actualizó.</returns>
     public async Task<IActionResult> OnPostAsync(long id, CancellationToken cancellationToken)
     {
-        // Se lee el Funko antes de tocar nada: hace falta saber cuál era su imagen para poder borrarla.
+        // Se lee el Funko antes de tocar nada: la página enseña su imagen actual si hay errores.
         var actual = await service.GetByIdAsync(id, cancellationToken);
 
         if (actual is null)
@@ -104,12 +104,6 @@ public class EditarModel(IFunkoService service, IStorageService storage) : PageM
             ModelState.AddModelError(string.Empty, "No se han podido guardar los cambios: otro Funko usa ese nombre o la categoría no es válida.");
             await CargarCategoriasAsync(cancellationToken);
             return Page();
-        }
-
-        // Los cambios están guardados: ahora sí se borra la imagen vieja, y solo si se ha reemplazado.
-        if (rutaNueva is not null)
-        {
-            storage.DeleteFile(actual.Imagen);
         }
 
         TempData["Exito"] = $"Funko «{actualizado.Nombre}» actualizado correctamente.";
