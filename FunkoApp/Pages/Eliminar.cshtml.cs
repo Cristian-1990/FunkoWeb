@@ -14,7 +14,7 @@ namespace FunkoApp.Pages;
 /// </summary>
 /// <param name="service">Servicio del catálogo.</param>
 /// <param name="storage">Almacenamiento de las imágenes subidas.</param>
-[Authorize(Roles = "admin")]
+[Authorize(Roles = "Admin")]
 public class EliminarModel(IFunkoService service, IStorageService storage) : PageModel
 {
     /// <summary>Funko que se va a eliminar, para que la vista enseñe sus datos.</summary>

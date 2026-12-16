@@ -58,10 +58,7 @@ app.UseStaticFiles(new StaticFileOptions
     OnPrepareResponse = contexto => contexto.Context.Response.Headers.CacheControl = "no-cache"
 });
 
-app.UseRouting();
 app.UseSession();
-
-app.UseAuthorization();
 
 app.MapStaticAssets();
 app.MapRazorPages()
