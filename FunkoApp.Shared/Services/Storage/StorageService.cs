@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http;
 namespace FunkoApp.Shared.Services.Storage;
 
 /// <summary>
-/// Almacenamiento de los ficheros subidos en la carpeta <c>wwwroot/uploads</c>.
+/// Almacenamiento de los ficheros subidos en la carpeta <c>wwwroot/images</c>.
 /// Es el único sitio que escribe y borra en el disco del almacén. Los límites y la carpeta
 /// viven en la sección Storage de la configuración, no en el código.
 /// </summary>
@@ -16,7 +16,7 @@ public class StorageService(
     ILogger<StorageService> logger) : IStorageService
 {
     /// <summary>Carpeta de subidas dentro de wwwroot.</summary>
-    private readonly string _uploadPath = configuration["Storage:UploadPath"] ?? "uploads";
+    private readonly string _uploadPath = configuration["Storage:UploadPath"] ?? "images";
 
     /// <summary>Techo máximo por fichero, en bytes.</summary>
     private readonly long _maxFileSize = configuration.GetValue<long>("Storage:MaxFileSize", 5 * 1024 * 1024);
@@ -98,15 +98,16 @@ public class StorageService(
         }
 
         // La ruta pública se resuelve contra wwwroot y después se comprueba que el resultado
-        // siga DENTRO de la carpeta de subidas. Así ni "..", ni una ruta absoluta, ni la imagen
+        // siga DENTRO de una subcarpeta del almacén. Así ni "..", ni una ruta absoluta, ni la imagen
         // por defecto de wwwroot/images pueden borrarse por esta vía.
         var raiz = Path.GetFullPath(RaizSubidas);
         var relativo = publicPath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
         var completo = Path.GetFullPath(Path.Combine(_webRootPath, relativo));
 
-        if (!completo.StartsWith(raiz + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+        if (!completo.StartsWith(raiz + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(Path.GetDirectoryName(completo), raiz, StringComparison.OrdinalIgnoreCase))
         {
-            logger.LogDebug("La ruta {Ruta} no está en el almacén de subidas: no se borra", publicPath);
+            logger.LogDebug("La ruta {Ruta} no está en una subcarpeta del almacén: no se borra", publicPath);
             return false;
         }
 

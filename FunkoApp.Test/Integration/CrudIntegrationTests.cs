@@ -16,6 +16,10 @@ public class CrudIntegrationTests
     [TestFixture]
     public class CasosPositivos : IntegracionBase
     {
+        /// <summary>Crear, editar y eliminar son solo para Admin: todas las pruebas de esta clase entran como administrador.</summary>
+        [OneTimeSetUp]
+        public Task EntrarComoAdmin() => EntrarComoAdminAsync();
+
         [Test]
         public async Task Crear_Valido_RedirigeALaPortadaConAvisoYElFunkoApareceEnElCatalogo()
         {
@@ -58,10 +62,11 @@ public class CrudIntegrationTests
 
             // Assert
             respuesta.StatusCode.Should().Be(HttpStatusCode.Redirect);
-            ruta.Should().StartWith("/uploads/funkos/").And.EndWith(".png");
+            ruta.Should().StartWith("/images/funkos/").And.EndWith(".png");
             File.Exists(RutaFisica(ruta!)).Should().BeTrue();
             descarga.StatusCode.Should().Be(HttpStatusCode.OK);
             descarga.Content.Headers.ContentType!.MediaType.Should().Be("image/png");
+            descarga.Headers.CacheControl!.NoCache.Should().BeTrue("una imagen borrada no debe seguir viéndose desde la caché");
         }
 
         [Test]
@@ -79,7 +84,7 @@ public class CrudIntegrationTests
         }
 
         [Test]
-        public async Task Editar_ConOtraImagen_ActualizaYBorraLaImagenVieja()
+        public async Task Editar_ConOtraImagen_ActualizaYConservaLaImagenVieja()
         {
             // Arrange
             await EnviarFormularioAsync("/Crear", Campos("Funko a reeditar"), imagen: ("vieja.png", Png));
@@ -94,7 +99,7 @@ public class CrudIntegrationTests
             respuesta.StatusCode.Should().Be(HttpStatusCode.Redirect);
             Consultar(c => c.Funkos.Single(f => f.Id == id).Nombre).Should().Be("Funko reeditado");
             rutaNueva.Should().NotBe(rutaVieja);
-            File.Exists(RutaFisica(rutaVieja)).Should().BeFalse();
+            File.Exists(RutaFisica(rutaVieja)).Should().BeTrue();
             File.Exists(RutaFisica(rutaNueva)).Should().BeTrue();
         }
 
@@ -126,7 +131,7 @@ public class CrudIntegrationTests
             var html = await HtmlDeAsync($"/Editar/{id}");
 
             // Assert
-            html.Should().Contain("value=\"Funko precargado\"").And.Contain("Imagen actual").And.Contain("/uploads/funkos/");
+            html.Should().Contain("value=\"Funko precargado\"").And.Contain("Imagen actual").And.Contain("/images/funkos/");
         }
 
         [Test]
@@ -153,6 +158,27 @@ public class CrudIntegrationTests
         }
 
         [Test]
+        public async Task Crear_DosFunkosConLaMismaFoto_CadaUnoTieneSuCopiaYEliminarUnoNoTocaLaDelOtro()
+        {
+            // Arrange: el mismo fichero, con el mismo nombre, subido para dos Funkos distintos.
+            await EnviarFormularioAsync("/Crear", Campos("Funko con foto repetida A"), imagen: ("misma.png", Png));
+            await EnviarFormularioAsync("/Crear", Campos("Funko con foto repetida B"), imagen: ("misma.png", Png));
+            var idA = Consultar(c => c.Funkos.Single(f => f.Nombre == "Funko con foto repetida A").Id);
+            var idB = Consultar(c => c.Funkos.Single(f => f.Nombre == "Funko con foto repetida B").Id);
+            var rutaA = Consultar(c => c.Funkos.Single(f => f.Id == idA).Imagen)!;
+            var rutaB = Consultar(c => c.Funkos.Single(f => f.Id == idB).Imagen)!;
+
+            // Act
+            await EnviarFormularioAsync($"/Eliminar/{idA}", []);
+
+            // Assert
+            rutaA.Should().NotBe(rutaB, "cada Funko guarda su propia copia de la imagen");
+            File.Exists(RutaFisica(rutaA)).Should().BeFalse("la imagen se va con su Funko");
+            File.Exists(RutaFisica(rutaB)).Should().BeTrue("la copia del otro Funko no se toca");
+            Consultar(c => c.Funkos.Any(f => f.Id == idB)).Should().BeTrue();
+        }
+
+        [Test]
         public async Task Eliminar_FunkoSinImagenPropia_NoToca_LaImagenPorDefecto()
         {
             // Arrange
@@ -174,6 +200,10 @@ public class CrudIntegrationTests
     [TestFixture]
     public class CasosNegativos : IntegracionBase
     {
+        /// <summary>Estos casos fallan por sus datos, no por permisos: entran como administrador.</summary>
+        [OneTimeSetUp]
+        public Task EntrarComoAdmin() => EntrarComoAdminAsync();
+
         [Test]
         public async Task Crear_SinTokenAntifalsificacion_Devuelve400YNoCreaNada()
         {

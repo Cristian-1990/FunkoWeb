@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.RegularExpressions;
 using FunkoApp.Shared.Data;
 using FunkoApp.Shared.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
@@ -56,6 +57,65 @@ public abstract partial class IntegracionBase
         Fabrica.Dispose();
     }
 
+    /// <summary>Clave de todas las cuentas de prueba (cumple la política: 4 caracteres y un dígito).</summary>
+    protected const string ClaveDePrueba = "clave1";
+
+    /// <summary>Correo del administrador de prueba. Distinto del de desarrollo: la fábrica no siembra usuarios.</summary>
+    protected const string CorreoAdmin = "admin.test@prueba.com";
+
+    /// <summary>Correo del usuario normal de prueba.</summary>
+    protected const string CorreoUsuario = "usuario.test@prueba.com";
+
+    /// <summary>Crea otro cliente HTTP con su propio "navegador": sus cookies no se mezclan con las de <see cref="Cliente"/>.</summary>
+    protected HttpClient NuevoCliente() =>
+        Fabrica.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false,
+            HandleCookies = true
+        });
+
+    /// <summary>Crea una cuenta en la base de datos de la prueba con el rol indicado (Admin o User).</summary>
+    protected async Task CrearUsuarioAsync(string correo, string rol)
+    {
+        using var alcance = Fabrica.Services.CreateScope();
+        var gestor = alcance.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+
+        var usuario = new AppUser { UserName = correo, Email = correo, EmailConfirmed = true };
+        var alta = await gestor.CreateAsync(usuario, ClaveDePrueba);
+        Assert.That(alta.Succeeded, $"No se pudo crear {correo}: {string.Join(", ", alta.Errors.Select(e => e.Description))}");
+
+        var conRol = await gestor.AddToRoleAsync(usuario, rol);
+        Assert.That(conRol.Succeeded, $"No se pudo dar el rol {rol} a {correo}");
+    }
+
+    /// <summary>
+    /// Inicia sesión como lo haría una persona: pide el formulario, manda correo y clave y se queda
+    /// con la cookie de identidad. Devuelve la respuesta del login para poder mirar a dónde redirige.
+    /// </summary>
+    protected async Task<HttpResponseMessage> EntrarAsync(HttpClient cliente, string correo, string? returnUrl = null)
+    {
+        var html = await cliente.GetStringAsync("/Account/Login");
+        var token = TokenRegex().Match(html).Groups[1].Value;
+
+        var respuesta = await cliente.PostAsync("/Account/Login", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["Input.Email"] = correo,
+            ["Input.Password"] = ClaveDePrueba,
+            ["Input.ReturnUrl"] = returnUrl ?? string.Empty,
+            ["__RequestVerificationToken"] = token
+        }));
+
+        Assert.That(respuesta.StatusCode, Is.EqualTo(HttpStatusCode.Redirect), $"El login de {correo} debería salir bien");
+        return respuesta;
+    }
+
+    /// <summary>Crea un administrador y deja a <see cref="Cliente"/> identificado como él.</summary>
+    protected async Task EntrarComoAdminAsync()
+    {
+        await CrearUsuarioAsync(CorreoAdmin, "Admin");
+        await EntrarAsync(Cliente, CorreoAdmin);
+    }
+
     /// <summary>Descarga una página y devuelve su HTML con las entidades ya decodificadas.</summary>
     protected async Task<string> HtmlDeAsync(string url)
     {
@@ -68,9 +128,12 @@ public abstract partial class IntegracionBase
         WebUtility.HtmlDecode(await respuesta.Content.ReadAsStringAsync());
 
     /// <summary>Saca el token antifalsificación del formulario de una página.</summary>
-    protected async Task<string> TokenDeAsync(string urlDelFormulario)
+    protected Task<string> TokenDeAsync(string urlDelFormulario) => TokenDeAsync(Cliente, urlDelFormulario);
+
+    /// <summary>Igual que <see cref="TokenDeAsync(string)"/>, pero con el cliente (el "navegador") que se indique.</summary>
+    protected static async Task<string> TokenDeAsync(HttpClient cliente, string urlDelFormulario)
     {
-        var html = await Cliente.GetStringAsync(urlDelFormulario);
+        var html = await cliente.GetStringAsync(urlDelFormulario);
         var coincidencia = TokenRegex().Match(html);
         Assert.That(coincidencia.Success, $"La página {urlDelFormulario} no trae token antifalsificación");
         return coincidencia.Groups[1].Value;
@@ -141,7 +204,7 @@ public abstract partial class IntegracionBase
     /// <summary>Ficheros de la carpeta de subidas cuyo nombre contiene el texto dado (vacío si la carpeta aún no existe).</summary>
     protected string[] FicherosSubidosQueContienen(string texto)
     {
-        var carpeta = Path.Combine(Fabrica.WebRoot, "uploads", "funkos");
+        var carpeta = Path.Combine(Fabrica.WebRoot, "images", "funkos");
         return Directory.Exists(carpeta) ? Directory.GetFiles(carpeta, $"*{texto}*") : [];
     }
 
