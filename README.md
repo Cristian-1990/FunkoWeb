@@ -3,7 +3,7 @@
 ![.NET](https://img.shields.io/badge/.NET-10-512BD4?style=flat-square&logo=dotnet&logoColor=white)
 ![C#](https://img.shields.io/badge/C%23-14-239120?style=flat-square&logo=csharp&logoColor=white)
 ![Razor Pages](https://img.shields.io/badge/Razor%20Pages-ASP.NET%20Core-512BD4?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-115%20passing-2ea44f?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-145%20passing-2ea44f?style=flat-square)
 ![SQLite](https://img.shields.io/badge/EF%20Core-SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white)
 
 Práctica de la unidad 3 de Desarrollo Web en Entorno Servidor (DWES): desarrollo de páginas web dinámicas en .NET.
@@ -273,19 +273,20 @@ Los tipos van en inglés (`Funko`, `Category`) y las propiedades en español (`N
 ## ✅ Tests
 
 ```powershell
-dotnet test
+dotnet test --filter "TestCategory!=E2E"
 ```
 
-**115 pruebas**, todas en verde. Siguen el patrón AAA, con las clases anidadas `CasosPositivos` y `CasosNegativos`.
+**139 pruebas**, todas en verde, más **6 de navegador (E2E)** que necesitan la aplicación arrancada y se explican más abajo. Por eso la orden de arriba las excluye: un `dotnet test` a secas también las lanzaría y fallarían sin la aplicación. Siguen el patrón AAA, con las clases anidadas `CasosPositivos` y `CasosNegativos`.
 
 | Nivel | Pruebas | Qué comprueban |
 |-------|:-------:|----------------|
 | Servicio de catálogo | 21 | Consulta, alta, edición y borrado contra EF Core en memoria, con una base de datos nueva por prueba |
-| Almacenamiento | 20 | Sobre una carpeta temporal real: tipos, tamaños, firmas, rutas trucadas y borrado seguro |
+| Almacenamiento | 21 | Sobre una carpeta temporal real: tipos, tamaños, firmas, rutas trucadas y borrado seguro |
 | Binder de decimales | 12 | Coma y punto, valores vacíos y formas rechazadas |
 | Mappers | 10 | Entidad, DTO y formulario |
 | Páginas (`PageModel`) | 22 | Con servicio y almacén simulados con Moq |
-| **Integración** | 30 | La aplicación real por HTTP |
+| **Integración** | 53 | La aplicación real por HTTP: catálogo, alta, edición y borrado, permisos de Admin y contador de visitas |
+| **E2E (Playwright)** | 6 | Un navegador real contra la aplicación arrancada |
 
 No basta con comprobar lo que devuelve una página: se comprueba también **a quién llama y a quién no**. Por ejemplo, que un formulario inválido no llega al servicio, que el `GET` de Eliminar no borra nada, o que la imagen vieja solo se borra tras guardar los cambios (`Times.Never` es lo único que detecta que un cortocircuito se ha roto).
 
@@ -300,6 +301,72 @@ Cubren, entre otras cosas: el flujo completo de crear, editar y eliminar con ima
 `WebApplicationFactory` aparece en los apuntes del profesor (punto 24, fuera de nuestro alcance) y sus `Program.cs` dejan `public partial class Program` para usarlo, pero ninguno de sus tests lo utiliza. Es decisión nuestra, pedida para tener pruebas de integración de verdad.
 
 Se comprobó también que las pruebas detectan un fallo real: al desactivar a propósito el borrado de la imagen vieja, fallan justo las pruebas que deben.
+
+### ★ Pruebas de navegador con Playwright (E2E)
+
+Son las de la pizarra del 9 de diciembre: **Login**, **Comprar Funko** y **Crear Funko con imagen**, más una de portada (apuntes 24.3.2 y 24.3.5). Abren un Chromium de verdad, usan la aplicación ya arrancada y comprueban lo que se ve. Viven en `FunkoApp.Test/E2E` y llevan la etiqueta `E2E` (chuleta `00-comandos.md` del profesor, sección 7), para poder ejecutarlas aparte del resto.
+
+| Prueba | Qué hace el robot |
+|--------|-------------------|
+| Portada | Abre el catálogo y comprueba que se ve un Funko de la semilla |
+| Login | Entra con la cuenta Admin y ve **Salir** en la barra; con una clave mala ve el aviso y no entra |
+| Comprar Funko | Sin sesión añade un Funko al carrito y **Comprar** lo manda al Login; entra, vuelve a la compra y la completa |
+| Crear Funko con imagen | Como Admin rellena el formulario, sube una foto y comprueba que el Funko aparece en el catálogo con ella |
+
+**Instalación, una sola vez por equipo.** Descarga Chromium (unos 150 MB) en el perfil del usuario, no en el proyecto:
+
+```powershell
+dotnet build FunkoApp.Test
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\FunkoApp.Test\bin\Debug\net10.0\playwright.ps1 install chromium
+```
+
+**Cómo se ejecutan.** Las pruebas **no arrancan la aplicación**: van contra la que ya está escuchando en `http://localhost:5147` (apunte 24.3.3), y en **Development**, porque necesitan la cuenta Admin y los Funkos que siembra el seeder. El orden importa, porque con la aplicación arrancada no se puede compilar (bloquea `FunkoApp.Shared.dll`):
+
+1. Parar la aplicación si estaba corriendo.
+2. Compilar:
+
+```powershell
+dotnet build FunkoApp.Test
+```
+
+3. Arrancarla sin recompilar, en otra terminal:
+
+```powershell
+$env:ASPNETCORE_ENVIRONMENT = 'Development'; dotnet run --no-build --project FunkoApp --no-launch-profile --urls http://localhost:5147
+```
+
+4. Lanzar solo las E2E, sin recompilar:
+
+```powershell
+dotnet test --no-build --filter "TestCategory=E2E"
+```
+
+Para **ver el navegador** hay que pedir ventana, y después vaciar la variable, porque si se queda puesta en la terminal se aplica a todo lo que se lance a continuación:
+
+```powershell
+$env:HEADED = '1'; dotnet test --no-build --filter "TestCategory=E2E"
+```
+
+```powershell
+$env:HEADED = ''
+```
+
+Sin la aplicación arrancada, las E2E fallan con `ERR_CONNECTION_REFUSED`. Para ejecutar todo lo demás sin ellas:
+
+```powershell
+dotnet test --filter "TestCategory!=E2E"
+```
+
+**Lo que conviene saber:**
+
+- **Sin secretos en las pruebas** (24.6): el correo y la clave del Admin se leen de las constantes de `IdentitySeeder`, no se copian.
+- **Crear Funko deja datos de verdad:** un Funko y su foto en `wwwroot/images/funkos`, carpeta que el `.gitignore` no cubre. Por eso la prueba **borra lo que crea**, también si falla a mitad, y la página de Eliminar borra la foto del disco. El nombre lleva un identificador único para no chocar entre ejecuciones.
+- **Se comprobó que detectan fallos:** con una clave mala, un Funko inexistente o una extensión de imagen equivocada, las pruebas caen donde deben.
+- **Decisiones nuestras (★):** la orden `TestCategory!=E2E` (es la del profesor, al revés); subir la foto como un PNG de 1×1 píxel creado en memoria, sin fichero en el repositorio; y localizar la tarjeta de un Funko por su clase `.card` y su nombre, porque la tarjeta no tiene identificador y no tocamos su código para añadirlo.
+- **Ver el carrito no exige sesión; comprar sí.** Es nuestra lectura de la pizarra del 3 de diciembre.
 
 ---
 
@@ -330,10 +397,10 @@ Se comprobó también que las pruebas detectan un fallo real: al desactivar a pr
 
 Dicho claro, para que no haya sorpresas:
 
-- **Fuera del temario que cubrimos (hasta el punto 16):** usuarios e Identity, cesta y estado, internacionalización, caché, Docker, integración continua y pruebas de navegador con Playwright.
+- **Pendiente o a medias:** Docker, la publicación y la integración continua no existen todavía. La internacionalización tiene recursos en español e inglés, pero solo un texto (el título del catálogo) pasa por el localizador, y no hay tercer idioma. La caché y la compresión están configuradas en `Program.cs`, pero ninguna página usa `[OutputCache]`: solo la plantilla de la página de error lleva `[ResponseCache]`.
 - **De la práctica escrita pero no de la pizarra:** el Tag Helper del sello "nuevo", las etiquetas y el estado `Activo`. `EsNovedad` y `Activo` están en el modelo, pero `Activo` no se usa y `EsNovedad` se guarda sin mostrarse en ninguna parte.
 - **Imágenes huérfanas en Development:** la base de datos se recrea en cada arranque, pero `wwwroot/uploads` no se limpia, así que las imágenes de ejecuciones anteriores quedan sueltas. Fuera de Development la base de datos no se borra al arrancar, así que no se acumulan por esta causa.
 - **Sin migraciones de EF Core:** el esquema se crea con `EnsureCreated`. Vale para este proyecto, no para uno que evolucione.
 - **Sin paginación:** el catálogo carga todos los Funkos.
 - **"Limpiar" solo existe en Crear:** en Editar el formulario viene relleno y la pizarra no deja claro qué significaría limpiarlo.
-- **Cobertura de código no medida:** hay 115 pruebas, pero no se ha calculado el porcentaje.
+- **Cobertura de código no medida:** hay 145 pruebas (139 más 6 E2E), pero no se ha calculado el porcentaje.
