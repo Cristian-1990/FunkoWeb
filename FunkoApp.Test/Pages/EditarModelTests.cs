@@ -86,7 +86,7 @@ public class EditarModelTests
         }
 
         [Test]
-        public async Task OnPostAsync_ConImagenNueva_LaGuardaYBorraLaVieja()
+        public async Task OnPostAsync_ConImagenNueva_LaGuardaYConservaLaVieja()
         {
             // Arrange
             _pagina.Formulario = Cambios(Foto());
@@ -101,7 +101,7 @@ public class EditarModelTests
             // Assert
             resultado.Should().BeOfType<RedirectToPageResult>();
             _servicio.Verify(s => s.UpdateAsync(3, It.Is<Funko>(f => f.Imagen == RutaNueva), It.IsAny<CancellationToken>()), Times.Once);
-            _almacen.Verify(a => a.DeleteFile(RutaVieja), Times.Once);
+            _almacen.Verify(a => a.DeleteFile(RutaVieja), Times.Never);
             _almacen.Verify(a => a.DeleteFile(RutaNueva), Times.Never);
         }
     }
