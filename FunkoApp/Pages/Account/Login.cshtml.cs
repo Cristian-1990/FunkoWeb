@@ -27,7 +27,10 @@ public class LoginModel (SignInManager<AppUser> signInManager): PageModel
 
         if (resultado.Succeeded)
         {
-            return RedirectToPage("/Index");
+            // Solo se vuelve a una dirección de esta misma web (19.8.4): evita el "open redirect".
+            return Url.IsLocalUrl(Input.ReturnUrl)
+                ? Redirect(Input.ReturnUrl!)
+                : RedirectToPage("/Index");
         }
         
         ModelState.AddModelError(string.Empty, "El correo o la clave no son correctos");

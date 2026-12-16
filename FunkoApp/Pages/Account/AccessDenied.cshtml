@@ -1,0 +1,20 @@
+@page
+@model FunkoApp.Pages.Account.AccessDeniedModel
+@{
+    ViewData["Title"] = "Acceso denegado";
+}
+
+<h1>Acceso denegado</h1>
+
+@* Normalmente llega aquí un usuario identificado al que le falta el rol que pide la página
+   (por ejemplo, intenta crear, editar o eliminar un Funko), pero la página también se puede
+   abrir escribiendo la dirección sin haber entrado: por eso el texto no habla de la sesión.
+   Merece una explicación, no un hueco. *@
+<div class="alert alert-warning" role="alert">
+    No tienes permiso para ver esta sección: es solo para administradores.
+</div>
+
+<p>
+    <a class="btn btn-outline-primary" asp-page="/Index">Volver al catálogo</a>
+    <a class="btn btn-outline-secondary" asp-page="/Account/MiZona">Mi zona</a>
+</p>

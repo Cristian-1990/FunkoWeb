@@ -16,6 +16,10 @@ public class CrudIntegrationTests
     [TestFixture]
     public class CasosPositivos : IntegracionBase
     {
+        /// <summary>Crear, editar y eliminar son solo para Admin: todas las pruebas de esta clase entran como administrador.</summary>
+        [OneTimeSetUp]
+        public Task EntrarComoAdmin() => EntrarComoAdminAsync();
+
         [Test]
         public async Task Crear_Valido_RedirigeALaPortadaConAvisoYElFunkoApareceEnElCatalogo()
         {
@@ -196,6 +200,10 @@ public class CrudIntegrationTests
     [TestFixture]
     public class CasosNegativos : IntegracionBase
     {
+        /// <summary>Estos casos fallan por sus datos, no por permisos: entran como administrador.</summary>
+        [OneTimeSetUp]
+        public Task EntrarComoAdmin() => EntrarComoAdminAsync();
+
         [Test]
         public async Task Crear_SinTokenAntifalsificacion_Devuelve400YNoCreaNada()
         {

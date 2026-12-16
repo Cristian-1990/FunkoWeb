@@ -18,7 +18,7 @@ namespace FunkoApp.Pages;
 /// <param name="service">Servicio del catálogo.</param>
 /// <param name="storage">Almacenamiento de las imágenes subidas.</param>
 
-[Authorize(Roles = "admin")]
+[Authorize(Roles = "Admin")]
 public class CrearModel(IFunkoService service, IStorageService storage) : PageModel
 {
     /// <summary>Datos del formulario; la vista los pinta con asp-for.</summary>
