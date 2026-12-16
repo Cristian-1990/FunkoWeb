@@ -16,6 +16,13 @@ builder.Services
     .AddServices()
     .AddSessionState(".AspNetCore.Session.FunkoApp");
 
+builder.Services
+    .AddAppLocalization()
+    .AddCaching()
+    .AddResponseCaching()
+    .AddOutputCache()
+    .AddResponseCompressionCofig();
+
 builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
     {
         options.Password.RequiredLength = 4;
@@ -30,6 +37,8 @@ builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
     })
     .AddEntityFrameworkStores<FunkoDbContext>()
     .AddDefaultTokenProviders();
+
+
 
 var app = builder.Build();
 await app.InitializeDatabaseAsync(app.Environment.IsDevelopment());
@@ -62,6 +71,11 @@ app.UseAuthorization();
 app.MapStaticAssets();
 app.MapRazorPages()
    .WithStaticAssets();
+
+app.UseAppLocalization();
+
+app.UseResponseCompression();
+app.UseOutputCacheConfig();
 
 app.Run();
 
