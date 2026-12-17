@@ -18,7 +18,7 @@ namespace FunkoApp.Test.E2E;
 /// </remarks>
 [TestFixture]
 [Category("E2E")]
-public class ComprarPlaywrightTests : PageTest
+public class ComprarPlaywrightTests : PruebaEnEspanol
 {
     private const string UrlPortada = "http://localhost:5147/";
     private const string Funko = "Björn Borg";

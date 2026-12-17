@@ -270,7 +270,7 @@ public class CacheIntegrationTests
             var html = WebUtility.HtmlDecode(await respuesta.Content.ReadAsStringAsync());
 
             // Assert
-            html.Should().Contain("Funko Catalog");
+            html.Should().Contain("Funko catalog");
         }
     }
 }
