@@ -435,7 +435,7 @@ Los tipos van en inglés (`Funko`, `Category`) y las propiedades en español (`N
 dotnet test --filter "TestCategory!=E2E"
 ```
 
-**154 pruebas**, todas en verde, más **6 de navegador (E2E)** que necesitan la aplicación arrancada y se explican más abajo. Por eso la orden de arriba las excluye: un `dotnet test` a secas también las lanzaría y fallarían sin la aplicación. Siguen el patrón AAA, con las clases anidadas `CasosPositivos` y `CasosNegativos`.
+**171 pruebas**, todas en verde, más **6 de navegador (E2E)** que necesitan la aplicación arrancada y se explican más abajo. Por eso la orden de arriba las excluye: un `dotnet test` a secas también las lanzaría y fallarían sin la aplicación. Siguen el patrón AAA, con las clases anidadas `CasosPositivos` y `CasosNegativos`.
 
 | Nivel | Pruebas | Qué comprueban |
 |-------|:-------:|----------------|
@@ -444,7 +444,7 @@ dotnet test --filter "TestCategory!=E2E"
 | Binder de decimales | 12 | Coma y punto, valores vacíos y formas rechazadas |
 | Mappers | 10 | Entidad, DTO y formulario |
 | Páginas (`PageModel`) | 22 | Con servicio y almacén simulados con Moq |
-| **Integración** | 66 | La aplicación real por HTTP: catálogo, alta, edición y borrado, permisos de Admin, contador de visitas y caché de salida |
+| **Integración** | 83 | La aplicación real por HTTP: catálogo, alta, edición y borrado, permisos de Admin, contador de visitas, caché de salida y selector de idioma |
 | **E2E (Playwright)** | 6 | Un navegador real contra la aplicación arrancada |
 
 No basta con comprobar lo que devuelve una página: se comprueba también **a quién llama y a quién no**. Por ejemplo, que un formulario inválido no llega al servicio, que el `GET` de Eliminar no borra nada, o que la imagen vieja solo se borra tras guardar los cambios (`Times.Never` es lo único que detecta que un cortocircuito se ha roto).
@@ -559,10 +559,10 @@ dotnet test --filter "TestCategory!=E2E"
 
 Dicho claro, para que no haya sorpresas:
 
-- **Pendiente o a medias:** la publicación en un servicio en la nube y la integración continua (`.github/workflows/despliegue.yml`) no existen todavía; el Docker local sí. Hay recursos de textos en español, inglés y japonés, pero el menú aún no tiene el enlace para elegir el japonés. En Producción no hay cuenta de administrador. La caché de salida, `[ResponseCache]` en Acerca de y la compresión funcionan. No se usa el middleware de caché de respuesta del servidor (`AddResponseCaching`): la caché de salida ya cumple ese papel, y `[ResponseCache]` solo pone la cabecera para el navegador.
+- **Pendiente o a medias:** la publicación en un servicio en la nube y la integración continua (`.github/workflows/despliegue.yml`) no existen todavía; el Docker local sí. Hay textos en español, inglés y japonés, con su enlace en el menú, pero solo el catálogo y los precios del catálogo están traducidos: Login, Registro, Compra, Eliminar y los formularios siguen en español. En Producción no hay cuenta de administrador. La caché de salida, `[ResponseCache]` en Acerca de y la compresión funcionan. No se usa el middleware de caché de respuesta del servidor (`AddResponseCaching`): la caché de salida ya cumple ese papel, y `[ResponseCache]` solo pone la cabecera para el navegador.
 - **De la práctica escrita pero no de la pizarra:** el Tag Helper del sello "nuevo", las etiquetas y el estado `Activo`. `EsNovedad` y `Activo` están en el modelo, pero `Activo` no se usa y `EsNovedad` se guarda sin mostrarse en ninguna parte.
 - **Imágenes huérfanas en Development:** la base de datos se recrea en cada arranque, pero `wwwroot/uploads/funkos` no se limpia, así que las imágenes subidas de ejecuciones anteriores quedan sueltas. Fuera de Development la base de datos no se borra al arrancar, así que no se acumulan por esta causa.
 - **Sin migraciones de EF Core:** el esquema se crea con `EnsureCreated`. Vale para este proyecto, no para uno que evolucione.
 - **Sin paginación:** el catálogo carga todos los Funkos.
 - **"Limpiar" solo existe en Crear:** en Editar el formulario viene relleno y la pizarra no deja claro qué significaría limpiarlo.
-- **Cobertura de código no medida:** hay 160 pruebas (154 más 6 E2E), pero no se ha calculado el porcentaje.
+- **Cobertura de código no medida:** hay 177 pruebas (171 más 6 E2E), pero no se ha calculado el porcentaje.

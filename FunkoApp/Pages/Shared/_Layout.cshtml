@@ -66,11 +66,19 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-page="/AcercaDe">Acerca de</a>
                         </li>
+                        @* retorno: la página actual, para que el selector de idioma nos devuelva a ella y no a la portada.
+                           Idioma solo lo acepta si es una ruta local (Url.IsLocalUrl). *@
+                        @{
+                            var retorno = ViewContext.HttpContext.Request.Path + ViewContext.HttpContext.Request.QueryString;
+                        }
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-page="/Idioma" asp-route-lang="es-ES">ES</a>
+                            <a class="nav-link text-dark" asp-page="/Idioma" asp-route-lang="es-ES" asp-route-retorno="@retorno">ES</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-page="/Idioma" asp-route-lang="en-US">EN</a>
+                            <a class="nav-link text-dark" asp-page="/Idioma" asp-route-lang="en-US" asp-route-retorno="@retorno">EN</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-page="/Idioma" asp-route-lang="ja-JP" asp-route-retorno="@retorno">JA</a>
                         </li>
                         
                     </ul>
