@@ -26,8 +26,9 @@ que se puede buscar y filtrar por categoría, con alta, edición y eliminación 
 - **Cuentas con ASP.NET Core Identity**: Crear Cuenta, Login, Salir, **Mi Zona** (muestra el correo y el rol) y cambio de contraseña. Hay dos roles, `User` (el de quien se registra) y `Admin`.
 - **Permisos:** solo el `Admin` puede crear, editar y eliminar Funkos; quien no lo sea ve la página de acceso denegado, y quien no haya entrado va al Login.
 - **Carrito y compra:** cualquiera puede añadir Funkos y ver su carrito (se guarda en la sesión). Para **Comprar** hay que haber entrado; si no, se va al Login y, al entrar, se vuelve a la compra. La compra es de demostración: no cobra nada y vacía el carrito.
-- **Localización** a medias: hay recursos en español e inglés, pero solo el título del catálogo pasa por el localizador y no hay tercer idioma.
+- **Localización en tres idiomas** (español, inglés y japonés): el menú tiene el selector, que guarda la elección en una cookie y te devuelve a la misma página. Los textos del catálogo (portada, categorías, ficha y avisos) y el formato del precio cambian con el idioma; Login, Registro, Compra, Eliminar y los formularios siguen en español.
 - **Caché y compresión:** la portada se guarda un minuto en la caché de salida y la lista de categorías cinco en memoria; crear, editar o eliminar un Funko vacía la portada al instante. Acerca de además le dice al navegador que la guarde un minuto (`[ResponseCache]`). Las respuestas salen comprimidas con GZIP. Qué se cachea y qué no, en «La caché» más abajo.
+- **Docker:** una imagen por fases (`FunkoApp/Dockerfile`) que arranca con `docker run -p 8080:8080` y responde en la portada, con un `HEALTHCHECK` sobre `/health`. Además hay un `docker compose` con PostgreSQL y Redis como ampliación. Los pasos, en «Docker» más abajo.
 - **Acerca de**, con la ficha de GitHub de los autores.
 - Cabecera con la navegación y pie de página (2DAW · 2026) comunes a todas las páginas.
 
@@ -66,6 +67,9 @@ Y la de la **pizarra del 9 de diciembre**, en lo que toca al rendimiento:
 | Caché de respuesta: Response | `[ResponseCache]` en `Pages/AcercaDe` (`Cache-Control: private,max-age=60`) |
 | Caché en memoria (apuntes 21.2.1) | `FunkoService.GetCategoriesAsync` con `IMemoryCache` |
 | GZIP | `CompressionConfig` |
+| Localización: español, inglés y un tercer idioma | `LocalizationConfig`, `SharedResource*.resx` (es, en y ja) y `Pages/Idioma` (el selector con cookie) |
+| Playwright | `FunkoApp.Test/E2E`: Login, Comprar, Crear con imagen y Portada |
+| Docker, en local | `FunkoApp/Dockerfile`, `.dockerignore`, `docker-compose.yml` y `docker-compose.dev.yml`; los pasos, en «Docker» |
 
 ---
 
@@ -175,13 +179,15 @@ Los formularios son `POST` con token antifalsificación, y siguen el patrón Pos
 FunkoApp.slnx
 ├── FunkoApp/                       Razor Pages: lo que ve el usuario
 │   ├── Pages/
-│   │   ├── Index, Categoria, Detalle, Crear, Editar, Eliminar, Compra, AcercaDe
+│   │   ├── Index, Categoria, Detalle, Crear, Editar, Eliminar, Compra, AcercaDe, Idioma
 │   │   ├── Account/                Login, Registro, Salir, MiZona, CambiarClave, AccessDenied
 │   │   ├── Carrito/                Index
 │   │   └── Shared/                 _Layout, _TarjetaFunko, _FormularioFunko y el componente CategoryMenu
 │   ├── ViewComponents/             CategoryMenuViewComponent
 │   ├── wwwroot/images/             imagen por defecto y las fotos de la semilla (images/funkos)
 │   ├── wwwroot/uploads/            fotos que sube el usuario (uploads/funkos); no se versiona
+│   ├── SharedResource*.resx        textos en español, inglés y japonés
+│   ├── Dockerfile                  imagen por fases
 │   └── Program.cs                  índice de llamadas: solo configura y arranca
 ├── FunkoApp.Shared/                Negocio, datos y almacenamiento
 │   ├── Binders/                    DecimalModelBinder
@@ -199,6 +205,9 @@ FunkoApp.slnx
 │   ├── Binders/ Mappers/ Services/ Pages/
 │   ├── Integration/                La aplicación real por HTTP
 │   └── E2E/                        Playwright: un navegador real contra la aplicación arrancada
+├── docker-compose.yml              PostgreSQL, Redis y la web (producción)
+├── docker-compose.dev.yml          Solo la web, en Development
+├── .dockerignore y .env.example    Lo que no entra en la imagen y la plantilla de la contraseña
 └── docs/diseno.md                  Diseño en papel
 ```
 
