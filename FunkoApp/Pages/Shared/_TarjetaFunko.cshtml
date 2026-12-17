@@ -7,7 +7,7 @@
     <div class="card-body">
         <h5 class="card-title">  @CatalogoIdioma.NombreCatalogo(Model.Nombre)</h5>
         <p class="card-text text-muted"> @CatalogoIdioma.NombreCatalogo(Model.CategoriaNombre) · @Model.Anio</p>
-        <p class="card-text">@CatalogoIdioma.EurosCatalogo(ConIva(Model.PrecioReferencia))@Localizador["Iva"]</p>
+        <p class="card-text">@ConIva(Model.PrecioReferencia).ToString("C")@Localizador["Iva"]</p>
     </div>
     <div class="card-footer d-flex gap-2">
         <a class="btn btn-sm btn-outline-secondary" asp-page="/Detalle" asp-route-id="@Model.Id">@Localizador["Ficha"]</a>

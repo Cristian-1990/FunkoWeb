@@ -84,15 +84,6 @@ public static class CatalogoIdioma
                ?? nombre;
     }
 
-    public static string EurosCatalogo(decimal precio)
-    {
-        var formato = (NumberFormatInfo)
-            CultureInfo.CurrentCulture.NumberFormat.Clone();
-
-        formato.CurrencySymbol = "€";
-        return precio.ToString("C2", formato);
-    }
-    
 
    
 }

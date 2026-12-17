@@ -15,7 +15,7 @@
             <div class="card-body">
                 <p class="card-text mb-1"><strong>@Localizador["Categoria"]</strong> @Model.Funko.CategoriaNombre</p>
                 <p class="card-text mb-1"><strong>@Localizador["Anio"]</strong> @Model.Funko.Anio</p>
-                <p class="card-text mb-1"><strong>@Localizador["Precio"]</strong> @CatalogoIdioma.EurosCatalogo(Model.Funko.PrecioReferencia)
+                <p class="card-text mb-1"><strong>@Localizador["Precio"]</strong> @Model.Funko.PrecioReferencia.ToString("C")
                 </p>
                 <p class="card-text mb-0 text-muted" data-testid="visitas">@Localizador["Visitas"] @Model.Visitas</p>
             </div>
