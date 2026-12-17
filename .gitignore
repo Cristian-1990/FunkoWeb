@@ -30,6 +30,9 @@ artifacts/
 publish/
 TestResults/
 
+# Secretos de Docker Compose: la plantilla es .env.example
+.env
+
 # Base de datos local
 *.db
 *.db-shm
