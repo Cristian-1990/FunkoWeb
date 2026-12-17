@@ -1,9 +1,11 @@
 using System.Net;
 using System.Text.RegularExpressions;
 using FunkoApp.Shared.Data;
+using FunkoApp.Shared.Infrastructure;
 using FunkoApp.Shared.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 
@@ -190,7 +192,10 @@ public abstract partial class IntegracionBase
         return consulta(alcance.ServiceProvider.GetRequiredService<FunkoDbContext>());
     }
 
-    /// <summary>Inserta un Funko directamente en la base de datos y devuelve su Id.</summary>
+    /// <summary>
+    /// Inserta un Funko directamente en la base de datos y devuelve su Id. Como esto se salta las páginas
+    /// de alta, hace por ellas lo que ellas harían: vaciar la etiqueta del catálogo en la caché de salida.
+    /// </summary>
     protected long InsertarFunko(string nombre, string? imagen = null)
     {
         using var alcance = Fabrica.Services.CreateScope();
@@ -198,6 +203,9 @@ public abstract partial class IntegracionBase
         var funko = new Funko { Nombre = nombre, Anio = 2020, PrecioReferencia = 10m, CategoriaId = MarvelId, Imagen = imagen };
         contexto.Funkos.Add(funko);
         contexto.SaveChanges();
+
+        var cache = alcance.ServiceProvider.GetRequiredService<IOutputCacheStore>();
+        cache.EvictByTagAsync(OutputCacheConfig.EtiquetaFunkos, default).GetAwaiter().GetResult();
         return funko.Id;
     }
 

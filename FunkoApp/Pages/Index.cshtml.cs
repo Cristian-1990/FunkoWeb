@@ -1,15 +1,20 @@
 using FunkoApp.Shared.Dtos;
+using FunkoApp.Shared.Infrastructure;
 using FunkoApp.Shared.Services;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.OutputCaching;
 
 namespace FunkoApp.Pages;
 
 /// <summary>
 /// Portada: catálogo de Funkos con buscador por nombre. El PageModel solo pide los datos
 /// al servicio y los deja en propiedades que la vista lee; no consulta la base de datos ni monta HTML.
+/// El GET se guarda un minuto en la caché de salida (política <see cref="OutputCacheConfig.PoliticaCatalogo"/>):
+/// crear, editar o borrar un Funko vacía su etiqueta.
 /// </summary>
 /// <param name="service">Servicio del catálogo.</param>
 /// <param name="logger">Logger de la página.</param>
+[OutputCache(PolicyName = OutputCacheConfig.PoliticaCatalogo)]
 public class IndexModel(IFunkoService service, ILogger<IndexModel> logger) : PageModel
 {
     /// <summary>Funkos del catálogo en formato DTO. La vista nunca ve la entidad.</summary>

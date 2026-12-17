@@ -1,4 +1,5 @@
 using FunkoApp.Shared.Dtos;
+using FunkoApp.Shared.Infrastructure;
 using FunkoApp.Shared.Mappers;
 using FunkoApp.Shared.Services;
 using FunkoApp.Shared.Services.Storage;
@@ -7,6 +8,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.OutputCaching;
 
 namespace FunkoApp.Pages;
 
@@ -17,9 +19,10 @@ namespace FunkoApp.Pages;
 /// </summary>
 /// <param name="service">Servicio del catálogo.</param>
 /// <param name="storage">Almacenamiento de las imágenes subidas.</param>
+/// <param name="cacheSalida">Almacén de la caché de salida: se vacía el catálogo tras guardar los cambios.</param>
 
 [Authorize(Roles = "Admin")]
-public class EditarModel(IFunkoService service, IStorageService storage) : PageModel
+public class EditarModel(IFunkoService service, IStorageService storage, IOutputCacheStore cacheSalida) : PageModel
 {
     /// <summary>Datos del formulario; la vista los pinta con asp-for.</summary>
     [BindProperty]
@@ -105,6 +108,9 @@ public class EditarModel(IFunkoService service, IStorageService storage) : PageM
             await CargarCategoriasAsync(cancellationToken);
             return Page();
         }
+
+        // El catálogo guardado ya no es fiel: vaciar su etiqueta hace que el cambio se vea al instante.
+        await cacheSalida.EvictByTagAsync(OutputCacheConfig.EtiquetaFunkos, cancellationToken);
 
         TempData["Exito"] = $"Funko «{actualizado.Nombre}» actualizado correctamente.";
         return RedirectToPage("/Index");

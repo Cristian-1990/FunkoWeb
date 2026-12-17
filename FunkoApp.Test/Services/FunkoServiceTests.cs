@@ -3,6 +3,7 @@ using FunkoApp.Shared.Data;
 using FunkoApp.Shared.Models;
 using FunkoApp.Shared.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
 using NUnit.Framework;
 
@@ -46,7 +47,7 @@ public class FunkoServiceTests
         public void SetUp()
         {
             _contexto = CrearContexto();
-            _servicio = new FunkoService(_contexto, NullLogger<FunkoService>.Instance);
+            _servicio = new FunkoService(_contexto, NullLogger<FunkoService>.Instance, new MemoryCache(new MemoryCacheOptions()));
         }
 
         [TearDown]
@@ -115,6 +116,39 @@ public class FunkoServiceTests
             // Assert
             categorias.Select(c => c.Nombre).Should().Equal("Marvel", "Tenistas");
         }
+
+        [Test]
+        public async Task GetCategoriesAsync_SegundaLlamada_SirveLaCacheYNoVuelveALaBaseDeDatos()
+        {
+            // Arrange
+            await _servicio.GetCategoriesAsync();
+            _contexto.Categories.Add(new Category { Nombre = "Dragon Ball" });
+            _contexto.SaveChanges();
+
+            // Act
+            var categorias = await _servicio.GetCategoriesAsync();
+
+            // Assert
+            categorias.Select(c => c.Nombre).Should().Equal("Marvel", "Tenistas");
+        }
+
+        [Test]
+        public async Task GetCategoriesAsync_ConUnaCacheNueva_VeLasCategoriasActuales()
+        {
+            // Arrange
+            await _servicio.GetCategoriesAsync();
+            _contexto.Categories.Add(new Category { Nombre = "Dragon Ball" });
+            _contexto.SaveChanges();
+            var servicioConCacheVacia = new FunkoService(
+                _contexto, NullLogger<FunkoService>.Instance, new MemoryCache(new MemoryCacheOptions()));
+
+            // Act
+            var categorias = await servicioConCacheVacia.GetCategoriesAsync();
+
+            // Assert
+            categorias.Select(c => c.Nombre).Should().Equal("Dragon Ball", "Marvel", "Tenistas");
+        }
+
         [Test]
         public async Task CreateAsync_FunkoNuevo_LoGuardaYDevuelveSuDto()
         {
@@ -241,7 +275,7 @@ public class FunkoServiceTests
         public void SetUp()
         {
             _contexto = CrearContexto();
-            _servicio = new FunkoService(_contexto, NullLogger<FunkoService>.Instance);
+            _servicio = new FunkoService(_contexto, NullLogger<FunkoService>.Instance, new MemoryCache(new MemoryCacheOptions()));
         }
 
         [TearDown]

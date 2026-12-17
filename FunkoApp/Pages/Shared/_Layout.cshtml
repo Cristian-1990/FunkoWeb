@@ -54,7 +54,12 @@
                         <li class="nav-item">
                             <a class="nav-link menu-cart-link" asp-page="/Carrito/Index">
                                 Carrito
-                                <span class="menu-cart-count">@Carrito.TotalUnits</span>
+                                @* En una página cacheada el contador se omite: leerlo tocaría la sesión de quien la pide
+                                   y enseñaría un número viejo mientras dure la caché (patrón del profe, VistaCacheada). *@
+                                @if (ViewData["VistaCacheada"] is not true)
+                                {
+                                    <span class="menu-cart-count">@Carrito.TotalUnits</span>
+                                }
                             </a>
                         </li>
                         <vc:category-menu />

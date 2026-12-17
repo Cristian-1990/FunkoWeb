@@ -1,6 +1,7 @@
 using FluentAssertions;
 using FunkoApp.Pages;
 using FunkoApp.Shared.Dtos;
+using FunkoApp.Shared.Infrastructure;
 using FunkoApp.Shared.Models;
 using FunkoApp.Shared.Services;
 using FunkoApp.Shared.Services.Storage;
@@ -8,6 +9,7 @@ using FunkoApp.Shared.ViewModels;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.OutputCaching;
 using Moq;
 using NUnit.Framework;
 
@@ -22,6 +24,7 @@ public class EditarModelTests
 {
     private Mock<IFunkoService> _servicio = null!;
     private Mock<IStorageService> _almacen = null!;
+    private Mock<IOutputCacheStore> _cacheSalida = null!;
     private EditarModel _pagina = null!;
 
     private const string RutaVieja = "/uploads/funkos/vieja.png";
@@ -38,7 +41,8 @@ public class EditarModelTests
             .ReturnsAsync([new CategoryDto(2, "Dragon Ball")]);
         _servicio.Setup(s => s.GetByIdAsync(3, It.IsAny<CancellationToken>())).ReturnsAsync(Existente);
         _almacen = new Mock<IStorageService>();
-        _pagina = new EditarModel(_servicio.Object, _almacen.Object).ConContexto();
+        _cacheSalida = new Mock<IOutputCacheStore>();
+        _pagina = new EditarModel(_servicio.Object, _almacen.Object, _cacheSalida.Object).ConContexto();
     }
 
     private static FormFile Foto() => new(new MemoryStream([1, 2, 3]), 0, 3, "ImagenFile", "foto.png");
@@ -83,6 +87,7 @@ public class EditarModelTests
             _servicio.Verify(s => s.UpdateAsync(999, It.IsAny<Funko>(), It.IsAny<CancellationToken>()), Times.Never);
             _almacen.Verify(a => a.SaveFileAsync(It.IsAny<IFormFile?>(), It.IsAny<string>()), Times.Never);
             _almacen.Verify(a => a.DeleteFile(It.IsAny<string?>()), Times.Never);
+            _cacheSalida.Verify(c => c.EvictByTagAsync(OutputCacheConfig.EtiquetaFunkos, It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Test]
@@ -157,6 +162,7 @@ public class EditarModelTests
             _almacen.Verify(a => a.SaveFileAsync(It.IsAny<IFormFile?>(), It.IsAny<string>()), Times.Never);
             _almacen.Verify(a => a.DeleteFile(It.IsAny<string?>()), Times.Never);
             _servicio.Verify(s => s.UpdateAsync(It.IsAny<long>(), It.IsAny<Funko>(), It.IsAny<CancellationToken>()), Times.Never);
+            _cacheSalida.Verify(c => c.EvictByTagAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Test]

@@ -1,6 +1,7 @@
 using FluentAssertions;
 using FunkoApp.Pages;
 using FunkoApp.Shared.Dtos;
+using FunkoApp.Shared.Infrastructure;
 using FunkoApp.Shared.Models;
 using FunkoApp.Shared.Services;
 using FunkoApp.Shared.Services.Storage;
@@ -9,6 +10,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.OutputCaching;
 using Moq;
 using NUnit.Framework;
 
@@ -23,6 +25,7 @@ public class CrearModelTests
 {
     private Mock<IFunkoService> _servicio = null!;
     private Mock<IStorageService> _almacen = null!;
+    private Mock<IOutputCacheStore> _cacheSalida = null!;
     private CrearModel _pagina = null!;
 
     private static readonly IReadOnlyList<CategoryDto> Categorias =
@@ -36,7 +39,8 @@ public class CrearModelTests
         _servicio = new Mock<IFunkoService>();
         _servicio.Setup(s => s.GetCategoriesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(Categorias);
         _almacen = new Mock<IStorageService>();
-        _pagina = new CrearModel(_servicio.Object, _almacen.Object).ConContexto();
+        _cacheSalida = new Mock<IOutputCacheStore>();
+        _pagina = new CrearModel(_servicio.Object, _almacen.Object, _cacheSalida.Object).ConContexto();
     }
 
     private static FunkoDto Dto(string nombre) =>
@@ -80,6 +84,7 @@ public class CrearModelTests
             _servicio.Verify(s => s.CreateAsync(It.Is<Funko>(f => f.Nombre == "Capitán América" && f.Imagen == null), It.IsAny<CancellationToken>()), Times.Once);
             _almacen.Verify(a => a.SaveFileAsync(It.IsAny<IFormFile?>(), It.IsAny<string>()), Times.Never);
             _almacen.Verify(a => a.DeleteFile(It.IsAny<string?>()), Times.Never);
+            _cacheSalida.Verify(c => c.EvictByTagAsync(OutputCacheConfig.EtiquetaFunkos, It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Test]
@@ -121,6 +126,7 @@ public class CrearModelTests
             _pagina.ViewData["Categorias"].Should().BeOfType<SelectList>();
             _almacen.Verify(a => a.SaveFileAsync(It.IsAny<IFormFile?>(), It.IsAny<string>()), Times.Never);
             _servicio.Verify(s => s.CreateAsync(It.IsAny<Funko>(), It.IsAny<CancellationToken>()), Times.Never);
+            _cacheSalida.Verify(c => c.EvictByTagAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Test]

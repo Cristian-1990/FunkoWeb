@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using FunkoApp.Shared.Data;
 using FunkoApp.Shared.Dtos;
 using FunkoApp.Shared.Mappers;
@@ -11,8 +12,15 @@ namespace FunkoApp.Shared.Services;
 /// </summary>
 /// <param name="context">Contexto de la base de datos.</param>
 /// <param name="logger">Logger del servicio.</param>
-public class FunkoService(FunkoDbContext context, ILogger<FunkoService> logger) : IFunkoService
+/// <param name="cache">Caché en memoria del servidor: guarda la lista de categorías, que casi no cambia.</param>
+public class FunkoService(FunkoDbContext context, ILogger<FunkoService> logger, IMemoryCache cache) : IFunkoService
 {
+    /// <summary>Clave de la lista de categorías en la caché.</summary>
+    private const string CategoriasKey = "categorias";
+
+    /// <summary>Vida de la lista de categorías en la caché: son datos estables, y minutos bastan (apuntes 21.2.5).</summary>
+    private static readonly TimeSpan CategoriasVida = TimeSpan.FromMinutes(5);
+
     /// <inheritdoc />
     public async Task<IReadOnlyList<FunkoDto>> GetAllAsync(
         string? search = null,
@@ -60,13 +68,19 @@ public class FunkoService(FunkoDbContext context, ILogger<FunkoService> logger) 
     /// <inheritdoc />
     public async Task<IReadOnlyList<CategoryDto>> GetCategoriesAsync(CancellationToken cancellationToken = default)
     {
-        logger.LogDebug("Leyendo las categorías");
+        var categorias = await cache.GetOrCreateAsync<IReadOnlyList<CategoryDto>>(CategoriasKey, async entrada =>
+        {
+            entrada.AbsoluteExpirationRelativeToNow = CategoriasVida;
+            logger.LogDebug("Leyendo las categorías de la base de datos");
 
-        return await context.Categories
-            .AsNoTracking()
-            .OrderBy(c => c.Nombre)
-            .Select(c => new CategoryDto(c.Id, c.Nombre))
-            .ToListAsync(cancellationToken);
+            return await context.Categories
+                .AsNoTracking()
+                .OrderBy(c => c.Nombre)
+                .Select(c => new CategoryDto(c.Id, c.Nombre))
+                .ToListAsync(cancellationToken);
+        });
+
+        return categorias ?? [];
     }
 
     /// <inheritdoc />

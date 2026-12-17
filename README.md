@@ -27,6 +27,7 @@ que se puede buscar y filtrar por categoría, con alta, edición y eliminación 
 - **Permisos:** solo el `Admin` puede crear, editar y eliminar Funkos; quien no lo sea ve la página de acceso denegado, y quien no haya entrado va al Login.
 - **Carrito y compra:** cualquiera puede añadir Funkos y ver su carrito (se guarda en la sesión). Para **Comprar** hay que haber entrado; si no, se va al Login y, al entrar, se vuelve a la compra. La compra es de demostración: no cobra nada y vacía el carrito.
 - **Localización** a medias: hay recursos en español e inglés, pero solo el título del catálogo pasa por el localizador y no hay tercer idioma.
+- **Caché y compresión:** la portada se guarda un minuto en la caché de salida y la lista de categorías cinco en memoria; crear, editar o eliminar un Funko vacía la portada al instante. Acerca de además le dice al navegador que la guarde un minuto (`[ResponseCache]`). Las respuestas salen comprimidas con GZIP. Qué se cachea y qué no, en «La caché» más abajo.
 - **Acerca de**, con la ficha de GitHub de los autores.
 - Cabecera con la navegación y pie de página (2DAW · 2026) comunes a todas las páginas.
 
@@ -56,6 +57,15 @@ Y la de la **pizarra del 3 de diciembre**, con lo que se añadió después:
 | Mi Zona: ver datos y cambiar contraseña | `Pages/Account/MiZona` y `CambiarClave` |
 | Comprar → ver, pero si no está autenticado → Login | `Pages/Compra` con `[Authorize]`; el carrito (`Pages/Carrito`) es público |
 | ★ Contador de visitas por Funko (apuntes del profesor, práctica 03 punto 10) | `Pages/Detalle` y la sesión |
+
+Y la de la **pizarra del 9 de diciembre**, en lo que toca al rendimiento:
+
+| Pizarra | Dónde está |
+|---------|------------|
+| Caché de respuesta: Output | `OutputCacheConfig` (políticas `Catalogo` y `PaginaPublica`), `Pages/Index` y `Pages/AcercaDe`; se vacía en `Crear`, `Editar` y `Eliminar` |
+| Caché de respuesta: Response | `[ResponseCache]` en `Pages/AcercaDe` (`Cache-Control: private,max-age=60`) |
+| Caché en memoria (apuntes 21.2.1) | `FunkoService.GetCategoriesAsync` con `IMemoryCache` |
+| GZIP | `CompressionConfig` |
 
 ---
 
@@ -299,6 +309,41 @@ Es lo que dibuja la pizarra. El `GET` solo muestra el Funko y un botón de confi
 
 La práctica pide un componente de vista para el "resumen del carrito". Como no hay carrito, lo sustituimos por el menú de categorías, que sale de la base de datos y por eso necesita un componente (el profesor usa un `foreach` sobre un enum en el layout, y a nosotros no nos vale).
 
+### ★ La caché: qué se guarda y qué no
+
+Sigue el patrón del profesor (apuntes del punto 21 y `soluciones/08-ProductosOptimizacion`). Hay tres piezas:
+
+| Qué | Cómo | Cuánto | Quién lo vacía |
+|-----|------|:------:|----------------|
+| Portada (`/`) | Caché de salida, política `Catalogo`: una hoja por navegador (`Cookie`) y por idioma (`Accept-Language`) | 1 min | `Crear`, `Editar` y `Eliminar`, con la etiqueta `funkos` |
+| Acerca de | Caché de salida, política `PaginaPublica`: una hoja por unidades del carrito y por cultura. Y `[ResponseCache]`: el navegador la guarda en privado | 1 min | Nadie hoy: la página es estática (etiqueta `paginas`). La copia del navegador no se puede vaciar |
+| Lista de categorías | `IMemoryCache` dentro de `FunkoService` | 5 min | Caduca sola: la aplicación no crea categorías |
+
+**Lo que no se cachea, y por qué** (apuntes 21.6): la ficha de cada Funko, porque su contador de visitas vive en la sesión y la hoja guardada lo congelaría; el carrito, Mi zona, la compra y las páginas de Crear, Editar y Eliminar, porque son datos de una persona o escrituras. Y **quien ha iniciado sesión nunca recibe una hoja de la caché de salida**: lo garantiza la política por defecto y lo comprueba una prueba de integración.
+
+**Por qué una página con datos de la persona no puede usar la caché compartida tal cual.** La caché de salida guarda una respuesta y se la sirve a cualquiera (apuntes 21.2.4). Nuestra cabecera enseña el contador del carrito. Lo comprobamos con un `[OutputCache]` plano en Acerca de: el navegador B, con el carrito vacío, veía el «Carrito 1» del navegador A. Por eso las políticas varían la clave de la caché y la portada ni siquiera pinta el contador.
+
+**Caché de salida contra `[ResponseCache]`.** La primera es el menú del día colgado en la puerta del bar: la guarda el servidor y la vaciamos nosotros con la etiqueta. La segunda es una nota que le pegas al cliente en la mano, «guárdate esto 60 segundos» (`Cache-Control: max-age=60`): la guarda su navegador y **el servidor no puede vaciarla**. Por eso solo la lleva Acerca de, que no cambia nunca, con tres cuidados:
+
+- **`Location = Client`** (`private`), no `Any`: ningún proxy compartido guarda una hoja que lleva datos de una persona.
+- **`VaryByHeader = "Cookie"`**: al iniciar o cerrar sesión la cookie cambia y el navegador pide una hoja nueva.
+- **Sin contador del carrito en esa página** (`VistaCacheada`): el contador cambia sin que cambie la cookie y la copia del navegador enseñaría un número viejo hasta un minuto.
+
+**En la portada `[ResponseCache]` no sirve:** las tarjetas llevan formularios, el token antifalsificación impone `Cache-Control: no-cache, no-store` y pisa cualquier `max-age`. Lo comprobamos con la cabecera real, y una prueba lo deja escrito. El apunte del profesor las junta (21.2.7) en un listado sin formularios; en el nuestro solo la caché de salida funciona.
+
+**Dos detalles de la portada**, los mismos que resuelve el profesor en su `Index`:
+
+- **`TempData` solo se lee si la petición trae su cookie.** Leerlo obliga a guardarlo al terminar y eso fija o borra una cookie; una respuesta con `Set-Cookie` no entra en la caché. Quien acaba de crear un Funko llega con la cookie y ve su aviso de «creado»; una petición limpia no la lleva y su respuesta sí se guarda.
+- **El layout omite el contador del carrito en esa página** (`ViewData["VistaCacheada"]`). Se guardaría un número viejo hasta que caducara la caché, y leerlo toca la sesión.
+
+**Cómo se ve que funciona:** la cabecera `Age` solo aparece en las respuestas que salen de la caché. La primera petición de un navegador nunca la lleva: recibe la cookie de antifalsificación y esa respuesta no se guarda. El `Cache-Control: no-cache, no-store` de la portada es normal, lo pone el servicio de antifalsificación y no impide la caché de salida (lo dice el profesor en su README).
+
+**★ Decisiones nuestras, que no están en los apuntes:**
+
+- `Accept-Language` en la clave de la portada: la cultura también puede venir de esa cabecera sin cookie, y sin ella un navegador en inglés recibiría la hoja guardada en español.
+- En Acerca de, la clave de la caché de salida lleva las unidades del carrito y la cultura en vez de la cookie entera, para que los visitantes anónimos con el carrito vacío compartan hoja. Aunque la página ya no pinta el contador, la dejamos como segunda barrera. Además la política rechaza a quien ha iniciado sesión; hoy esa segunda barrera es redundante (el botón «Salir» ya lleva su token antifalsificación y la caché se niega a guardarlo), pero es la regla que pide el profesor.
+- `FunkoService` recibe la caché en memoria por constructor: la lista de categorías la piden el menú, Crear, Editar y Categoría, y así las cuatro se benefician.
+
 ### ★ "Limpiar" es un enlace a la propia página
 
 Un botón `type="reset"` solo restauraría los valores ya enviados tras un error de validación. Un enlace a `/Crear` deja el formulario realmente en blanco. El botón viene de la pizarra, no de los apuntes.
@@ -319,16 +364,16 @@ Los tipos van en inglés (`Funko`, `Category`) y las propiedades en español (`N
 dotnet test --filter "TestCategory!=E2E"
 ```
 
-**139 pruebas**, todas en verde, más **6 de navegador (E2E)** que necesitan la aplicación arrancada y se explican más abajo. Por eso la orden de arriba las excluye: un `dotnet test` a secas también las lanzaría y fallarían sin la aplicación. Siguen el patrón AAA, con las clases anidadas `CasosPositivos` y `CasosNegativos`.
+**154 pruebas**, todas en verde, más **6 de navegador (E2E)** que necesitan la aplicación arrancada y se explican más abajo. Por eso la orden de arriba las excluye: un `dotnet test` a secas también las lanzaría y fallarían sin la aplicación. Siguen el patrón AAA, con las clases anidadas `CasosPositivos` y `CasosNegativos`.
 
 | Nivel | Pruebas | Qué comprueban |
 |-------|:-------:|----------------|
-| Servicio de catálogo | 21 | Consulta, alta, edición y borrado contra EF Core en memoria, con una base de datos nueva por prueba |
+| Servicio de catálogo | 23 | Consulta, alta, edición y borrado contra EF Core en memoria, con una base de datos nueva por prueba, y la caché de categorías |
 | Almacenamiento | 21 | Sobre una carpeta temporal real: tipos, tamaños, firmas, rutas trucadas y borrado seguro |
 | Binder de decimales | 12 | Coma y punto, valores vacíos y formas rechazadas |
 | Mappers | 10 | Entidad, DTO y formulario |
 | Páginas (`PageModel`) | 22 | Con servicio y almacén simulados con Moq |
-| **Integración** | 53 | La aplicación real por HTTP: catálogo, alta, edición y borrado, permisos de Admin y contador de visitas |
+| **Integración** | 66 | La aplicación real por HTTP: catálogo, alta, edición y borrado, permisos de Admin, contador de visitas y caché de salida |
 | **E2E (Playwright)** | 6 | Un navegador real contra la aplicación arrancada |
 
 No basta con comprobar lo que devuelve una página: se comprueba también **a quién llama y a quién no**. Por ejemplo, que un formulario inválido no llega al servicio, que el `GET` de Eliminar no borra nada, o que la imagen vieja solo se borra tras guardar los cambios (`Times.Never` es lo único que detecta que un cortocircuito se ha roto).
@@ -440,10 +485,10 @@ dotnet test --filter "TestCategory!=E2E"
 
 Dicho claro, para que no haya sorpresas:
 
-- **Pendiente o a medias:** Docker, la publicación y la integración continua no existen todavía. La internacionalización tiene recursos en español e inglés, pero solo un texto (el título del catálogo) pasa por el localizador, y no hay tercer idioma. La caché y la compresión están configuradas en `Program.cs`, pero ninguna página usa `[OutputCache]`: solo la plantilla de la página de error lleva `[ResponseCache]`.
+- **Pendiente o a medias:** Docker, la publicación y la integración continua no existen todavía. La internacionalización tiene recursos en español e inglés, pero solo un texto (el título del catálogo) pasa por el localizador, y no hay tercer idioma. La caché de salida, `[ResponseCache]` en Acerca de y la compresión funcionan. No se usa el middleware de caché de respuesta del servidor (`AddResponseCaching`): la caché de salida ya cumple ese papel, y `[ResponseCache]` solo pone la cabecera para el navegador.
 - **De la práctica escrita pero no de la pizarra:** el Tag Helper del sello "nuevo", las etiquetas y el estado `Activo`. `EsNovedad` y `Activo` están en el modelo, pero `Activo` no se usa y `EsNovedad` se guarda sin mostrarse en ninguna parte.
 - **Imágenes huérfanas en Development:** la base de datos se recrea en cada arranque, pero `wwwroot/uploads/funkos` no se limpia, así que las imágenes subidas de ejecuciones anteriores quedan sueltas. Fuera de Development la base de datos no se borra al arrancar, así que no se acumulan por esta causa.
 - **Sin migraciones de EF Core:** el esquema se crea con `EnsureCreated`. Vale para este proyecto, no para uno que evolucione.
 - **Sin paginación:** el catálogo carga todos los Funkos.
 - **"Limpiar" solo existe en Crear:** en Editar el formulario viene relleno y la pizarra no deja claro qué significaría limpiarlo.
-- **Cobertura de código no medida:** hay 145 pruebas (139 más 6 E2E), pero no se ha calculado el porcentaje.
+- **Cobertura de código no medida:** hay 160 pruebas (154 más 6 E2E), pero no se ha calculado el porcentaje.

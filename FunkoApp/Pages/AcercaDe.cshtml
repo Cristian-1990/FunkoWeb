@@ -2,6 +2,10 @@
 @model AcercaDeModel
 @{
     ViewData["Title"] = "Acerca de";
+
+    // Esta página se guarda también en el navegador (ResponseCache): el layout omite el contador del
+    // carrito, que cambia sin que la cookie cambie y enseñaría un número viejo hasta que caducara.
+    ViewData["VistaCacheada"] = true;
 }
 
 <h1 class="mb-4">Acerca de</h1>
