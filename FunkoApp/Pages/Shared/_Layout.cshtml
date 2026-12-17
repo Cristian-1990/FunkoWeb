@@ -16,13 +16,13 @@
             <div class="container">
                 <a class="navbar-brand" asp-area="" asp-page="/Index">FunkoApp</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Mostrar u ocultar el menú">
+                        aria-expanded="false" aria-label="@Localizador["Menu"]">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Index">Catálogo</a>
+                            <a class="nav-link text-dark" asp-area="" asp-page="/Index">@Localizador["Inicio"]</a>
                         </li>
                         
                         @if (User.Identity?.IsAuthenticated == true)
@@ -30,7 +30,7 @@
                             <li class="nav-item">
                                 <form method="post" asp-page="/Account/Salir">
                                     <button type="submit" class="menu-logout-link">
-                                    Salir
+                                    @Localizador["Salir"]
                                     </button>
                                 </form>
                             </li>
@@ -38,22 +38,22 @@
                         else
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-page ="/Account/Login">Entrar</a>
+                                <a class="nav-link text-dark" asp-page ="/Account/Login">@Localizador["Entrar"]</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text dark" asp-page="/Account/Registro">Crear Cuenta</a>
+                                <a class="nav-link text dark" asp-page="/Account/Registro">@Localizador["Cuenta"]</a>
                             </li>
                         }
 
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-page="/Account/MiZona">
-                                Mi zona
+                                @Localizador["Zona"]
                             </a>
                         </li>
 
                         <li class="nav-item">
                             <a class="nav-link menu-cart-link" asp-page="/Carrito/Index">
-                                Carrito
+                                @Localizador["Carrito"]
                                 @* En una página cacheada el contador se omite: leerlo tocaría la sesión de quien la pide
                                    y enseñaría un número viejo mientras dure la caché (patrón del profe, VistaCacheada). *@
                                 @if (ViewData["VistaCacheada"] is not true)
@@ -64,7 +64,7 @@
                         </li>
                         <vc:category-menu />
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-page="/AcercaDe">Acerca de</a>
+                            <a class="nav-link text-dark" asp-page="/AcercaDe">@Localizador["Acerca"]</a>
                         </li>
                         @* retorno: la página actual, para que el selector de idioma nos devuelva a ella y no a la portada.
                            Idioma solo lo acepta si es una ruta local (Url.IsLocalUrl). *@

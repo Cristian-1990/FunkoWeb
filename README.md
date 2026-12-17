@@ -26,7 +26,7 @@ que se puede buscar y filtrar por categoría, con alta, edición y eliminación 
 - **Cuentas con ASP.NET Core Identity**: Crear Cuenta, Login, Salir, **Mi Zona** (muestra el correo y el rol) y cambio de contraseña. Hay dos roles, `User` (el de quien se registra) y `Admin`.
 - **Permisos:** solo el `Admin` puede crear, editar y eliminar Funkos; quien no lo sea ve la página de acceso denegado, y quien no haya entrado va al Login.
 - **Carrito y compra:** cualquiera puede añadir Funkos y ver su carrito (se guarda en la sesión). Para **Comprar** hay que haber entrado; si no, se va al Login y, al entrar, se vuelve a la compra. La compra es de demostración: no cobra nada y vacía el carrito.
-- **Localización en tres idiomas** (español, inglés y japonés): el menú tiene el selector, que guarda la elección en una cookie y te devuelve a la misma página. Los textos del catálogo (portada, categorías, ficha y avisos) y el formato del precio cambian con el idioma; Login, Registro, Compra, Eliminar y los formularios siguen en español.
+- **Localización en tres idiomas** (español, inglés y japonés): el menú tiene el selector, que guarda la elección en una cookie y te devuelve a la misma página. El menú, los textos del catálogo (portada, categorías, ficha y avisos) y el formato del precio cambian con el idioma; Login, Registro, Compra, Eliminar y los formularios siguen en español.
 - **Caché y compresión:** la portada se guarda un minuto en la caché de salida y la lista de categorías cinco en memoria; crear, editar o eliminar un Funko vacía la portada al instante. Acerca de además le dice al navegador que la guarde un minuto (`[ResponseCache]`). Las respuestas salen comprimidas con GZIP. Qué se cachea y qué no, en «La caché» más abajo.
 - **Docker:** una imagen por fases (`FunkoApp/Dockerfile`) que arranca con `docker run -p 8080:8080` y responde en la portada, con un `HEALTHCHECK` sobre `/health`. Además hay un `docker compose` con PostgreSQL y Redis como ampliación. Los pasos, en «Docker» más abajo.
 - **Acerca de**, con la ficha de GitHub de los autores.
@@ -444,7 +444,7 @@ Los tipos van en inglés (`Funko`, `Category`) y las propiedades en español (`N
 dotnet test --filter "TestCategory!=E2E"
 ```
 
-**179 pruebas**, todas en verde, más **6 de navegador (E2E)** que necesitan la aplicación arrancada y se explican más abajo. Por eso la orden de arriba las excluye: un `dotnet test` a secas también las lanzaría y fallarían sin la aplicación. Siguen el patrón AAA, con las clases anidadas `CasosPositivos` y `CasosNegativos`.
+**184 pruebas**, todas en verde, más **6 de navegador (E2E)** que necesitan la aplicación arrancada y se explican más abajo. Por eso la orden de arriba las excluye: un `dotnet test` a secas también las lanzaría y fallarían sin la aplicación. Siguen el patrón AAA, con las clases anidadas `CasosPositivos` y `CasosNegativos`.
 
 | Nivel | Pruebas | Qué comprueban |
 |-------|:-------:|----------------|
@@ -453,7 +453,7 @@ dotnet test --filter "TestCategory!=E2E"
 | Binder de decimales | 12 | Coma y punto, valores vacíos y formas rechazadas |
 | Mappers | 10 | Entidad, DTO y formulario |
 | Páginas (`PageModel`) | 22 | Con servicio y almacén simulados con Moq |
-| **Integración** | 91 | La aplicación real por HTTP: catálogo, alta, edición y borrado, permisos de Admin, contador de visitas, caché de salida, selector de idioma y formato del precio |
+| **Integración** | 96 | La aplicación real por HTTP: catálogo, alta, edición y borrado, permisos de Admin, contador de visitas, caché de salida, selector de idioma y formato del precio |
 | **E2E (Playwright)** | 6 | Un navegador real contra la aplicación arrancada |
 
 No basta con comprobar lo que devuelve una página: se comprueba también **a quién llama y a quién no**. Por ejemplo, que un formulario inválido no llega al servicio, que el `GET` de Eliminar no borra nada, o que la imagen vieja solo se borra tras guardar los cambios (`Times.Never` es lo único que detecta que un cortocircuito se ha roto).
@@ -575,4 +575,4 @@ Dicho claro, para que no haya sorpresas:
 - **Sin paginación:** el catálogo carga todos los Funkos.
 - **El precio sigue la cultura, también la moneda:** todas las páginas usan `ToString("C")` con la cultura activa, como en los apuntes (22.5.1): `12,10 €` en español y `$12.10` en inglés, sin convertir el importe. En japonés sale en yenes y sin decimales (`￥12`), que es lo que da esa cultura. Si la tienda cobrara en una sola moneda, habría que fijarla; los apuntes no lo piden.
 - **"Limpiar" solo existe en Crear:** en Editar el formulario viene relleno y la pizarra no deja claro qué significaría limpiarlo.
-- **Cobertura de código no medida:** hay 185 pruebas (179 más 6 E2E), pero no se ha calculado el porcentaje.
+- **Cobertura de código no medida:** hay 190 pruebas (184 más 6 E2E), pero no se ha calculado el porcentaje.
