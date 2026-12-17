@@ -208,6 +208,7 @@ FunkoApp.slnx
 
 - SDK de **.NET 10**.
 - No hace falta instalar nada más: la base de datos es un fichero SQLite que se crea solo.
+- **Docker** solo si quieres arrancarla en contenedor (ver más abajo).
 
 ## ▶️ Cómo ejecutarlo
 
@@ -221,13 +222,70 @@ Escucha en http://localhost:5147.
 
 En **Development** la aplicación borra `funkos.db` y lo recrea en cada arranque, con tres categorías (Tenistas, Marvel y Dragon Ball) y 19 Funkos de ejemplo. Los años y precios de la semilla son inventados.
 También crea los roles `Admin` y `User` y **una cuenta de administrador de desarrollo**, cuyo correo y clave están en las constantes de `IdentitySeeder` (`FunkoApp.Shared/Data/Seed`). Con ella se prueban Crear, Editar y Eliminar.
-En cualquier otro entorno solo crea el esquema si no existe, crea los roles y no siembra nada más: **no hay cuenta de administrador**.
+En cualquier otro entorno solo crea el esquema si no existe, crea los roles y no siembra nada más: **no hay cuenta de administrador**. La única excepción es el catálogo de ejemplo, que se siembra si la configuración `Database:Seed` vale `true` y la base está vacía.
+
+---
+
+## 🐳 Docker
+
+El `FunkoApp/Dockerfile` es **por fases**:
+
+- **`build`**: parte del SDK de .NET 10, restaura los paquetes y publica solo el proyecto `FunkoApp` (no los de pruebas).
+- **`ejecucion`**: parte de la imagen `aspnet:10.0`, que solo trae el runtime, y copia lo publicado. Corre con un usuario sin privilegios (`appuser`), escucha en el puerto **8080** y lleva un `HEALTHCHECK` que pregunta a `/health`.
+
+El `.dockerignore` deja fuera `bin`, `obj`, las pruebas, `.git`, el `.env`, las bases de datos locales y las imágenes subidas, para que nada de eso entre en la imagen.
+
+### Construir y arrancar la imagen sola
+
+Desde la raíz del repositorio:
+
+```powershell
+docker build -t funkoapp -f FunkoApp/Dockerfile .
+```
+
+```powershell
+docker run -d --name funkoapp -p 8080:8080 -e "Database__Seed=true" funkoapp
+```
+
+Se comprueba con `curl` que responde en el puerto publicado, en la portada y en el sondeo de salud:
+
+```powershell
+curl.exe -s -o NUL -w "%{http_code}" http://localhost:8080/
+```
+
+```powershell
+curl.exe http://localhost:8080/health
+```
+
+Un contenedor corre en **Production**, así que sigue las reglas de "cualquier otro entorno": crea el esquema y los roles, y **no hay administrador**. Sin `-e "Database__Seed=true"` el catálogo sale vacío. El doble guion bajo de `Database__Seed` es el `:` de las claves de configuración (`Database:Seed`). Para parar y borrar el contenedor: `docker rm -f funkoapp`.
+
+### Con Docker Compose
+
+**Producción** (`docker-compose.yml`): tres servicios, **PostgreSQL 17** (datos), **Redis 7** (sesión) y la web, publicada solo en `127.0.0.1:5104`. La contraseña de la base de datos no está en el repositorio: se lee del fichero `.env`, que git ignora. Hay una plantilla, `.env.example`:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Abre `.env` y cambia el valor de `POSTGRES_PASSWORD`. Después:
+
+```powershell
+docker compose up -d --build
+```
+
+Cuando `docker compose ps` muestre los tres servicios como `healthy`, la web está en http://localhost:5104 con el catálogo de ejemplo. Sin `.env`, Compose se niega a arrancar con el aviso `Falta POSTGRES_PASSWORD`. Para pararlo, `docker compose down`; con `-v` se borran también los datos (base de datos, sesiones, imágenes subidas y claves).
+
+**Desarrollo** (`docker-compose.dev.yml`): solo la web, en Development y con SQLite, en http://localhost:5105. Aquí sí está la cuenta de administrador de desarrollo.
+
+```powershell
+docker compose -f docker-compose.dev.yml up -d --build
+```
 
 ---
 
 ## ⚙️ Configuración
 
-Todo está en `FunkoApp/appsettings.json`.
+Todo está en `FunkoApp/appsettings.json`. En Docker se sobrescribe con variables de entorno, sin recompilar la imagen: el doble guion bajo `__` equivale a `:` (`Database__Provider` es `Database:Provider`).
 
 ```json
 {
@@ -241,7 +299,10 @@ Todo está en `FunkoApp/appsettings.json`.
 
 | Clave | Para qué | Por defecto |
 |-------|----------|-------------|
-| `ConnectionStrings:DefaultConnection` | Fichero SQLite | `Data Source=funkos.db` |
+| `ConnectionStrings:DefaultConnection` | Cadena de conexión: fichero SQLite o servidor PostgreSQL, según `Database:Provider` | `Data Source=funkos.db` |
+| `Database:Provider` | Base de datos: `Sqlite` o `Postgres` | `Sqlite` |
+| `Database:Seed` | Fuera de Development, siembra el catálogo de ejemplo si la base está vacía | `false` |
+| `Cache:Redis` | Dirección de Redis para guardar la sesión; si falta, la sesión vive en memoria | vacío |
 | `Storage:UploadPath` | Carpeta de subidas, dentro de `wwwroot` | `uploads` |
 | `Storage:MaxFileSize` | Tamaño máximo por imagen, en bytes | 5 MB |
 | `Storage:AllowedExtensions` | Extensiones admitidas | jpg, jpeg, png, gif |
@@ -343,6 +404,16 @@ Sigue el patrón del profesor (apuntes del punto 21 y `soluciones/08-ProductosOp
 - `Accept-Language` en la clave de la portada: la cultura también puede venir de esa cabecera sin cookie, y sin ella un navegador en inglés recibiría la hoja guardada en español.
 - En Acerca de, la clave de la caché de salida lleva las unidades del carrito y la cultura en vez de la cookie entera, para que los visitantes anónimos con el carrito vacío compartan hoja. Aunque la página ya no pinta el contador, la dejamos como segunda barrera. Además la política rechaza a quien ha iniciado sesión; hoy esa segunda barrera es redundante (el botón «Salir» ya lleva su token antifalsificación y la caché se niega a guardarlo), pero es la regla que pide el profesor.
 - `FunkoService` recibe la caché en memoria por constructor: la lista de categorías la piden el menú, Crear, Editar y Categoría, y así las cuatro se benefician.
+
+### ★ Docker: lo que va más allá de la práctica
+
+La práctica pide el Dockerfile por fases, su `.dockerignore` y arrancar la imagen con `-p` y `-e`. Eso está tal cual (apuntes del punto 25). Además hay un `docker-compose.yml` con PostgreSQL y Redis, que no se pide y que dejamos como ampliación, con estas decisiones:
+
+- **La contraseña va en `.env`, y `.env` no va a git.** El profesor lo dice en 25.3.1: el fichero se queda en el servidor y el repositorio solo lleva una plantilla sin valores reales (`.env.example`). El `.env` se subió una vez por error y se sacó del repositorio; como sigue en el historial, esa contraseña ya no vale como secreta y habría que cambiarla en un despliegue real.
+- **Sin usuario administrador en Producción.** La cuenta de administrador solo se crea en Development, porque su clave está escrita en el código. En un contenedor de producción nadie puede crear, editar o eliminar Funkos hasta que se decida cómo crear un administrador sin dejar una clave fija en el código.
+- **Usuario sin privilegios** dentro del contenedor, para que un fallo de la aplicación no tenga permisos de administrador del sistema.
+- **Volúmenes** para lo que no puede morir con el contenedor (apuntes 25.3.2): base de datos, imágenes subidas y claves de protección de datos.
+- **Todo se probó arrancando de verdad**, y salieron dos fallos que compilar no detecta: el `HEALTHCHECK` apuntaba a un `/health` que no estaba mapeado (el contenedor salía siempre `unhealthy`) y el catálogo salía vacío porque el código leía `DateBase:Seed`, con una errata. Los dos están corregidos.
 
 ### ★ "Limpiar" es un enlace a la propia página
 
@@ -465,6 +536,9 @@ dotnet test --filter "TestCategory!=E2E"
 | .NET / C# | Plataforma y lenguaje (primary constructors) | 10 / 14 |
 | ASP.NET Core Razor Pages | Presentación | 10 |
 | EF Core + SQLite | Persistencia | 10.0.12 |
+| Npgsql (EF Core + PostgreSQL) | Persistencia en Docker Compose | 10.0.3 |
+| Microsoft.Extensions.Caching.StackExchangeRedis | Sesión en Docker Compose | 10.0.14 |
+| Docker | Imagen por fases y Compose | - |
 | Bootstrap | Estilos | el de la plantilla |
 | NUnit | Pruebas | 4.3.2 |
 | FluentAssertions | Aserciones | 6.12.2 |
@@ -485,7 +559,7 @@ dotnet test --filter "TestCategory!=E2E"
 
 Dicho claro, para que no haya sorpresas:
 
-- **Pendiente o a medias:** Docker, la publicación y la integración continua no existen todavía. La internacionalización tiene recursos en español e inglés, pero solo un texto (el título del catálogo) pasa por el localizador, y no hay tercer idioma. La caché de salida, `[ResponseCache]` en Acerca de y la compresión funcionan. No se usa el middleware de caché de respuesta del servidor (`AddResponseCaching`): la caché de salida ya cumple ese papel, y `[ResponseCache]` solo pone la cabecera para el navegador.
+- **Pendiente o a medias:** la publicación en un servicio en la nube y la integración continua (`.github/workflows/despliegue.yml`) no existen todavía; el Docker local sí. Hay recursos de textos en español, inglés y japonés, pero el menú aún no tiene el enlace para elegir el japonés. En Producción no hay cuenta de administrador. La caché de salida, `[ResponseCache]` en Acerca de y la compresión funcionan. No se usa el middleware de caché de respuesta del servidor (`AddResponseCaching`): la caché de salida ya cumple ese papel, y `[ResponseCache]` solo pone la cabecera para el navegador.
 - **De la práctica escrita pero no de la pizarra:** el Tag Helper del sello "nuevo", las etiquetas y el estado `Activo`. `EsNovedad` y `Activo` están en el modelo, pero `Activo` no se usa y `EsNovedad` se guarda sin mostrarse en ninguna parte.
 - **Imágenes huérfanas en Development:** la base de datos se recrea en cada arranque, pero `wwwroot/uploads/funkos` no se limpia, así que las imágenes subidas de ejecuciones anteriores quedan sueltas. Fuera de Development la base de datos no se borra al arrancar, así que no se acumulan por esta causa.
 - **Sin migraciones de EF Core:** el esquema se crea con `EnsureCreated`. Vale para este proyecto, no para uno que evolucione.
