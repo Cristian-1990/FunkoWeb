@@ -2,15 +2,13 @@
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.Extensions.Options;
 
 namespace FunkoApp.Pages;
 
-public class IdiomaModel(IOptions<RequestLocalizationOptions> opciones): PageModel
+public class IdiomaModel : PageModel
 {
     public IActionResult OnGet(string? lang)
     {
-        var culturas = opciones.Value.SupportedCultures ?? [];
         CultureInfo? cultura = null;
 
         if (!string.IsNullOrWhiteSpace(lang))
@@ -25,7 +23,7 @@ public class IdiomaModel(IOptions<RequestLocalizationOptions> opciones): PageMod
             }
         }
 
-        if (cultura is null || !culturas.Any(c => c.Name == cultura.NativeName))
+        if (cultura is null)
         {
             cultura = new CultureInfo("es-ES");
         }
