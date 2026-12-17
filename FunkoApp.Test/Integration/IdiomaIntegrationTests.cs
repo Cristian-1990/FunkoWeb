@@ -149,6 +149,26 @@ public class IdiomaIntegrationTests
             conBusqueda.Should().Contain("/Idioma?lang=ja-JP&retorno=%2F%3Fbusqueda%3DRafael")
                 .And.NotContain("/Idioma?lang=ja-JP&retorno=%2F\"");
         }
+
+        [TestCase("es-ES", "Catálogo", "Entrar", "Crear Cuenta", "Mi zona", "Carrito", "Acerca de")]
+        [TestCase("en-US", "Catalog", "Sign in", "Create account", "My account", "Cart", "About")]
+        [TestCase("ja-JP", "カタログ", "ログイン", "新規登録", "マイページ", "カート", "このサイトについて")]
+        public async Task Menu_EnCadaIdioma_PintaSusTextosFijos(
+            string cultura, string catalogo, string entrar, string cuenta, string zona, string carrito, string acerca)
+        {
+            // Arrange
+
+            // Act
+            var html = await HtmlDeAsync($"/?lang={cultura}");
+
+            // Assert
+            html.Should().Contain($">{catalogo}</a>")
+                .And.Contain($">{entrar}</a>")
+                .And.Contain($">{cuenta}</a>")
+                .And.Contain(zona)
+                .And.Contain(carrito)
+                .And.Contain($">{acerca}</a>");
+        }
     }
 
     [TestFixture]
@@ -212,6 +232,22 @@ public class IdiomaIntegrationTests
             // Assert
             respuesta.Content.Headers.ContentLanguage.Should().Contain("es-ES");
             html.Should().Contain("Catálogo de Funkos");
+        }
+
+        [TestCase("en-US")]
+        [TestCase("ja-JP")]
+        public async Task Menu_EnInglesYJapones_NoDejaTextosFijosEnEspanol(string cultura)
+        {
+            // Arrange
+
+            // Act
+            var html = await HtmlDeAsync($"/Categoria/{TenistasId}?lang={cultura}");
+
+            // Assert
+            html.Should().NotContain(">Crear Cuenta<")
+                .And.NotContain(">Entrar<")
+                .And.NotContain(">Acerca de<")
+                .And.NotContain("Mostrar u ocultar el menú");
         }
     }
 }
