@@ -21,7 +21,7 @@ namespace FunkoApp.Test.E2E;
 /// </remarks>
 [TestFixture]
 [Category("E2E")]
-public class CrearFunkoPlaywrightTests : PageTest
+public class CrearFunkoPlaywrightTests : PruebaEnEspanol
 {
     private const string UrlPortada = "http://localhost:5147/";
     private const string UrlLogin = "http://localhost:5147/Account/Login";
