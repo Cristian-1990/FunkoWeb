@@ -2,17 +2,28 @@
 @model IndexModel
 @{
     ViewData["Title"] = "Catálogo";
+
+    // Esta página se cachea: el layout omite el contador del carrito, que es de cada persona y
+    // cambia sin que la cookie cambie, y enseñaría un número viejo hasta que caducara la caché.
+    ViewData["VistaCacheada"] = true;
 }
 
-@* TempData["Exito"] lo deja la página Crear tras el POST; se lee una sola vez. *@
-@if (TempData["Exito"] is string exito)
+@* TempData["Exito"] lo deja la página Crear tras el POST; se lee una sola vez.
+   Leer TempData obliga a guardarlo al terminar y eso fija o borra su cookie; una respuesta con
+   Set-Cookie no entra en la caché de salida. Por eso solo se toca si la petición ya trae esa cookie:
+   quien acaba de crear un Funko llega con ella y ve su aviso; una petición limpia no la lleva,
+   no genera Set-Cookie y su respuesta sí se guarda (Index.cshtml del profe, 08-ProductosOptimizacion). *@
+@if (HttpContext.Request.Cookies.ContainsKey(CookieTempDataProvider.CookieName))
 {
-    <div class="alert alert-success" role="alert">@exito</div>
-}
+    if (TempData["Exito"] is string exito)
+    {
+        <div class="alert alert-success" role="alert">@exito</div>
+    }
 
-@if (TempData["Error"] is string error)
-{
-    <div class="alert alert-danger" role="alert">@error</div>
+    if (TempData["Error"] is string error)
+    {
+        <div class="alert alert-danger" role="alert">@error</div>
+    }
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">

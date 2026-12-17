@@ -17,6 +17,15 @@ public static class OutputCacheConfig
     /// <summary>Etiqueta de las páginas cacheadas; <c>EvictByTagAsync</c> las vacía todas de golpe (21.2.7).</summary>
     public const string EtiquetaPaginas = "paginas";
 
+    /// <summary>Nombre de la política del catálogo público (la portada).</summary>
+    public const string PoliticaCatalogo = "Catalogo";
+
+    /// <summary>
+    /// Etiqueta de las respuestas del catálogo: crear, editar o borrar un Funko la vacía con
+    /// <c>IOutputCacheStore.EvictByTagAsync</c> para que el cambio se vea al instante (21.2.7).
+    /// </summary>
+    public const string EtiquetaFunkos = "funkos";
+
     /// <summary>
     /// Registra la caché de salida y la política <see cref="PoliticaPublica"/>.
     /// La caché guarda una sola respuesta y se la sirve a cualquiera (21.2.4), y la cabecera de la web
@@ -40,6 +49,18 @@ public static class OutputCacheConfig
                     return new KeyValuePair<string, string>(
                         "estado", $"carrito={unidades};cultura={CultureInfo.CurrentUICulture.Name}");
                 }));
+
+            // Política del catálogo, como la del profe (soluciones/08-ProductosOptimizacion): un minuto,
+            // etiqueta y una hoja por navegador (cabecera Cookie). Accept-Language es decisión nuestra: la
+            // cultura también puede venir de esa cabecera sin cookie, y sin ella un navegador en inglés
+            // recibiría la hoja guardada en español. La query string (?busqueda=, ?lang=) ya forma parte de
+            // la clave por defecto: lo comprueba una prueba de integración.
+            // El resto de la protección (solo GET, solo 200, sin usuarios identificados y sin respuestas que
+            // fijen cookies) viene de la política por defecto, que esta lleva dentro.
+            opciones.AddPolicy(PoliticaCatalogo, politica => politica
+                .Expire(TimeSpan.FromMinutes(1))
+                .Tag(EtiquetaFunkos)
+                .SetVaryByHeader("Cookie", "Accept-Language"));
         });
 
         return services;

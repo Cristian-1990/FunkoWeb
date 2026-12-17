@@ -1,5 +1,4 @@
 using System.Net;
-using System.Text.RegularExpressions;
 using FluentAssertions;
 using FunkoApp.Shared.Infrastructure;
 using Microsoft.AspNetCore.OutputCaching;
@@ -15,19 +14,25 @@ namespace FunkoApp.Test.Integration;
 /// Cada "navegador" es un cliente HTTP con sus propias cookies.
 /// </summary>
 [TestFixture]
-public partial class CacheIntegrationTests
+public class CacheIntegrationTests
 {
-    [GeneratedRegex(@"menu-cart-count"">(\d+)<")]
-    private static partial Regex UnidadesRegex();
-
-    private static int UnidadesEnLaCabecera(string html) =>
-        int.Parse(UnidadesRegex().Match(html).Groups[1].Value);
-
-    /// <summary>Vacía la etiqueta de las páginas cacheadas (apuntes 21.2.7): cada prueba empieza con la caché limpia.</summary>
+    /// <summary>Vacía las etiquetas de las páginas cacheadas (apuntes 21.2.7): cada prueba empieza con la caché limpia.</summary>
     private static async Task VaciarLaCacheAsync(IServiceProvider servicios)
     {
         var almacen = servicios.GetRequiredService<IOutputCacheStore>();
         await almacen.EvictByTagAsync(OutputCacheConfig.EtiquetaPaginas, default);
+        await almacen.EvictByTagAsync(OutputCacheConfig.EtiquetaFunkos, default);
+    }
+
+
+    /// <summary>
+    /// Deja el catálogo de este navegador en la caché. La primera petición no lleva cookies y recibe la de
+    /// antifalsificación (respuesta que no se guarda); la segunda ya las trae y es la que se guarda.
+    /// </summary>
+    private static async Task CalentarElCatalogoAsync(HttpClient navegador)
+    {
+        await navegador.GetAsync("/");
+        await navegador.GetAsync("/");
     }
 
     [TestFixture]
@@ -68,7 +73,7 @@ public partial class CacheIntegrationTests
         }
 
         [Test]
-        public async Task AcercaDe_CarritoDeUnoNoSeLeEnsenaAOtro()
+        public async Task AcercaDe_ConCarritoLleno_NoPintaElContadorParaNadie()
         {
             // Arrange
             var id = InsertarFunko("Funko para cache");
@@ -84,8 +89,73 @@ public partial class CacheIntegrationTests
             var delVacio = WebUtility.HtmlDecode(await vacio.GetStringAsync("/AcercaDe"));
 
             // Assert
-            UnidadesEnLaCabecera(delConCarrito).Should().Be(1);
-            UnidadesEnLaCabecera(delVacio).Should().Be(0);
+            delConCarrito.Should().NotContain("menu-cart-count", "la página se guarda en el servidor y en el navegador");
+            delVacio.Should().NotContain("menu-cart-count");
+        }
+
+        [Test]
+        public async Task AcercaDe_LeDiceAlNavegadorQueLaGuardeSoloEnPrivadoYSegunLaCookie()
+        {
+            // Arrange
+            var navegador = NuevoCliente();
+
+            // Act
+            var respuesta = await navegador.GetAsync("/AcercaDe");
+
+            // Assert
+            var control = respuesta.Headers.CacheControl;
+            control.Should().NotBeNull();
+            control!.Private.Should().BeTrue("Client y no Any: ningún proxy compartido guarda la hoja");
+            control.MaxAge.Should().Be(TimeSpan.FromSeconds(60));
+            respuesta.Headers.Vary.Should().Contain("Cookie");
+        }
+
+        [Test]
+        public async Task Catalogo_TerceraPeticionDelMismoNavegador_SaleDeLaCache()
+        {
+            // Arrange
+            var navegador = NuevoCliente();
+            await CalentarElCatalogoAsync(navegador);
+
+            // Act
+            var respuesta = await navegador.GetAsync("/");
+
+            // Assert
+            respuesta.Headers.Contains("Age").Should().BeTrue("el catálogo guardado se sirve sin ejecutar la página");
+        }
+
+        [Test]
+        public async Task Catalogo_EnLaCache_NoPintaElContadorDelCarrito()
+        {
+            // Arrange
+            var navegador = NuevoCliente();
+            await CalentarElCatalogoAsync(navegador);
+
+            // Act
+            var html = WebUtility.HtmlDecode(await navegador.GetStringAsync("/"));
+
+            // Assert
+            html.Should().NotContain("menu-cart-count", "el contador es de cada persona y la hoja guardada se sirve tal cual");
+        }
+
+        [Test]
+        public async Task Catalogo_AltaDeUnFunko_VaciaLaCacheYSeVeAlInstante()
+        {
+            // Arrange
+            var anonimo = NuevoCliente();
+            await CalentarElCatalogoAsync(anonimo);
+            (await anonimo.GetStringAsync("/")).Should().NotContain("Funko recien creado");
+            await EntrarComoAdminAsync();
+
+            // Act
+            var alta = await EnviarFormularioAsync("/Crear", Campos("Funko recien creado"));
+            var respuesta = await anonimo.GetAsync("/");
+            var html = WebUtility.HtmlDecode(await respuesta.Content.ReadAsStringAsync());
+
+            // Assert
+            alta.StatusCode.Should().Be(HttpStatusCode.Redirect);
+            html.Should().Contain("Funko recien creado");
+            respuesta.Headers.Contains("Age").Should().BeFalse("la caché se vació y esta respuesta se calculó de nuevo");
         }
     }
 
@@ -133,6 +203,74 @@ public partial class CacheIntegrationTests
             // Assert
             html.Should().NotContain("Salir");
             html.Should().Contain("Entrar");
+        }
+
+        [Test]
+        public async Task Catalogo_NoLeDiceAlNavegadorQueLoGuarde()
+        {
+            // Arrange
+            var navegador = NuevoCliente();
+            await CalentarElCatalogoAsync(navegador);
+
+            // Act
+            var respuesta = await navegador.GetAsync("/");
+
+            // Assert
+            var control = respuesta.Headers.CacheControl;
+            (control?.MaxAge).Should().BeNull("las tarjetas llevan formularios y el token antifalsificación impone no-store");
+            (control?.NoStore).Should().BeTrue();
+        }
+
+        [Test]
+        public async Task Catalogo_ConSesionIniciada_NuncaSirveLaCache()
+        {
+            // Arrange
+            const string correo = "catalogo.cache@prueba.com";
+            await CrearUsuarioAsync(correo, "User");
+            var identificado = NuevoCliente();
+            await EntrarAsync(identificado, correo);
+
+            // Act
+            var primera = await identificado.GetAsync("/");
+            var segunda = await identificado.GetAsync("/");
+            var tercera = await identificado.GetAsync("/");
+
+            // Assert
+            primera.Headers.Contains("Age").Should().BeFalse();
+            segunda.Headers.Contains("Age").Should().BeFalse();
+            tercera.Headers.Contains("Age").Should().BeFalse("quien ha iniciado sesión nunca recibe una hoja de la caché");
+        }
+
+        [Test]
+        public async Task Catalogo_ConBusqueda_NoSirveLaHojaDeLaPortadaSinFiltrar()
+        {
+            // Arrange
+            var navegador = NuevoCliente();
+            await CalentarElCatalogoAsync(navegador);
+
+            // Act
+            var html = WebUtility.HtmlDecode(await navegador.GetStringAsync("/?busqueda=Nadal"));
+
+            // Assert
+            html.Should().Contain("Rafael Nadal");
+            html.Should().NotContain("Iron Man", "la query string forma parte de la clave de la caché");
+        }
+
+        [Test]
+        public async Task Catalogo_ConOtroIdioma_NoSirveLaHojaEnEspanol()
+        {
+            // Arrange
+            var navegador = NuevoCliente();
+            await CalentarElCatalogoAsync(navegador);
+            var peticion = new HttpRequestMessage(HttpMethod.Get, "/");
+            peticion.Headers.Add("Accept-Language", "en-US");
+
+            // Act
+            var respuesta = await navegador.SendAsync(peticion);
+            var html = WebUtility.HtmlDecode(await respuesta.Content.ReadAsStringAsync());
+
+            // Assert
+            html.Should().Contain("Funko Catalog");
         }
     }
 }

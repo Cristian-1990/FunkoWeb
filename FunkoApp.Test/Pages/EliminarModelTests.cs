@@ -1,10 +1,12 @@
 using FluentAssertions;
 using FunkoApp.Pages;
 using FunkoApp.Shared.Dtos;
+using FunkoApp.Shared.Infrastructure;
 using FunkoApp.Shared.Services;
 using FunkoApp.Shared.Services.Storage;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.OutputCaching;
 using Moq;
 using NUnit.Framework;
 
@@ -20,6 +22,7 @@ public class EliminarModelTests
 {
     private Mock<IFunkoService> _servicio = null!;
     private Mock<IStorageService> _almacen = null!;
+    private Mock<IOutputCacheStore> _cacheSalida = null!;
     private EliminarModel _pagina = null!;
 
     private const string RutaImagen = "/uploads/funkos/vegeta.png";
@@ -32,7 +35,8 @@ public class EliminarModelTests
     {
         _servicio = new Mock<IFunkoService>();
         _almacen = new Mock<IStorageService>();
-        _pagina = new EliminarModel(_servicio.Object, _almacen.Object).ConContexto();
+        _cacheSalida = new Mock<IOutputCacheStore>();
+        _pagina = new EliminarModel(_servicio.Object, _almacen.Object, _cacheSalida.Object).ConContexto();
     }
 
     [TestFixture]
@@ -70,6 +74,7 @@ public class EliminarModelTests
             _pagina.TempData.ContainsKey("Error").Should().BeFalse();
             _servicio.Verify(s => s.DeleteAsync(5, It.IsAny<CancellationToken>()), Times.Once);
             _almacen.Verify(a => a.DeleteFile(RutaImagen), Times.Once);
+            _cacheSalida.Verify(c => c.EvictByTagAsync(OutputCacheConfig.EtiquetaFunkos, It.IsAny<CancellationToken>()), Times.Once);
         }
     }
 
@@ -105,6 +110,7 @@ public class EliminarModelTests
             _pagina.TempData.ContainsKey("Error").Should().BeTrue();
             _pagina.TempData.ContainsKey("Exito").Should().BeFalse();
             _almacen.Verify(a => a.DeleteFile(It.IsAny<string?>()), Times.Never);
+            _cacheSalida.Verify(c => c.EvictByTagAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Test]

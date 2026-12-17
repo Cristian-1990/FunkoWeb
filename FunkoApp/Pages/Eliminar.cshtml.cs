@@ -1,9 +1,11 @@
 using FunkoApp.Shared.Dtos;
+using FunkoApp.Shared.Infrastructure;
 using FunkoApp.Shared.Services;
 using FunkoApp.Shared.Services.Storage;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.OutputCaching;
 
 namespace FunkoApp.Pages;
 
@@ -14,8 +16,9 @@ namespace FunkoApp.Pages;
 /// </summary>
 /// <param name="service">Servicio del catálogo.</param>
 /// <param name="storage">Almacenamiento de las imágenes subidas.</param>
+/// <param name="cacheSalida">Almacén de la caché de salida: se vacía el catálogo tras el borrado.</param>
 [Authorize(Roles = "Admin")]
-public class EliminarModel(IFunkoService service, IStorageService storage) : PageModel
+public class EliminarModel(IFunkoService service, IStorageService storage, IOutputCacheStore cacheSalida) : PageModel
 {
     /// <summary>Funko que se va a eliminar, para que la vista enseñe sus datos.</summary>
     public FunkoDto Funko { get; private set; } = null!;
@@ -51,6 +54,13 @@ public class EliminarModel(IFunkoService service, IStorageService storage) : Pag
         // Se lee antes de borrar: después ya no habría forma de saber cuál era su imagen.
         var funko = await service.GetByIdAsync(id, cancellationToken);
         var eliminado = await service.DeleteAsync(id, cancellationToken);
+
+        if (eliminado)
+        {
+            // Solo lo que cambió los datos vacía la caché: si el Funko ya no existía,
+            // el catálogo guardado sigue siendo fiel a la realidad.
+            await cacheSalida.EvictByTagAsync(OutputCacheConfig.EtiquetaFunkos, cancellationToken);
+        }
 
         if (eliminado && funko is not null)
         {
