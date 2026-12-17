@@ -79,6 +79,9 @@ app.MapStaticAssets();
 app.MapRazorPages()
    .WithStaticAssets();
 
+// Sondeo de salud: el HEALTHCHECK del Dockerfile pregunta a esta ruta si la aplicación sigue viva.
+app.MapHealthChecks("/health");
+
 app.UseAppLocalization();
 
 app.UseResponseCompression();
