@@ -19,7 +19,6 @@ builder.Services
 builder.Services
     .AddAppLocalization()
     .AddCaching()
-    .AddResponseCaching()
     .AddOutputCacheConfig()
     .AddResponseCompressionCofig();
 
