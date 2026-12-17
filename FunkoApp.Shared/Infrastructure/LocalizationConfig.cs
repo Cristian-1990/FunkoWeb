@@ -15,13 +15,13 @@ public static class LocalizationConfig
     {
         var culturas = new[]
         {
-            new CultureInfo("es-Es"),
-            new CultureInfo("en-En")
+            new CultureInfo("es-ES"),
+            new CultureInfo("en-US")
         };
 
         var opciones = new RequestLocalizationOptions
         {
-            DefaultRequestCulture = new RequestCulture("es-Es"),
+            DefaultRequestCulture = new RequestCulture("es-ES"),
             SupportedCultures = culturas,
             SupportedUICultures = culturas,
             ApplyCurrentCultureToResponseHeaders = true
