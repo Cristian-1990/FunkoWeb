@@ -1,10 +1,10 @@
 @page "{id:long}"
 @model DetalleModel
 @{
-    ViewData["Title"] = CatalogoIdioma.NombreCatalogo(Model.Funko.Nombre);
+    ViewData["Title"] = Model.Funko.Nombre;
 }
 
-<h1 class="mb-4"> @CatalogoIdioma.NombreCatalogo(Model.Funko.Nombre)</h1>
+<h1 class="mb-4"> @Model.Funko.Nombre</h1>
 
 <div class="card mb-3" style="max-width: 32rem;">
     <div class="row g-0">

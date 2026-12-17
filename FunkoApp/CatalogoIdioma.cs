@@ -60,7 +60,7 @@ public static class CatalogoIdioma
                
                 return string.Format(
                     Recursos.GetString(clave)!,
-                    NombreCatalogo(nombre));
+                    nombre);
             }
         }
 
@@ -68,22 +68,4 @@ public static class CatalogoIdioma
         return mensaje;
     }
     
-    public static string NombreCatalogo(string nombre)
-    {
-   
-        var cultura = CultureInfo.GetCultureInfo(
-            CultureInfo.CurrentUICulture
-                .TwoLetterISOLanguageName);
-
-        var recursos = Recursos.GetResourceSet(
-            cultura,
-            createIfNotExists: true,
-            tryParents: false);
-        
-        return recursos?.GetString("Nombre_" + nombre)
-               ?? nombre;
-    }
-
-
-   
 }

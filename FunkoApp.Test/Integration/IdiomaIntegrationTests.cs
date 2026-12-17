@@ -234,6 +234,26 @@ public class IdiomaIntegrationTests
             html.Should().Contain("Catálogo de Funkos");
         }
 
+        [TestCase("es-ES")]
+        [TestCase("en-US")]
+        [TestCase("ja-JP")]
+        public async Task Catalogo_EnCualquierIdioma_PintaLosNombresDeLaBaseDeDatosSinTraducir(string cultura)
+        {
+            // Arrange
+            var traducidos = new[] { "Tennis players", "テニス選手", "マーベル", "ラファエル・ナダル" };
+
+            // Act
+            var html = WebUtility.HtmlDecode(await HtmlDeAsync($"/?lang={cultura}"));
+
+            // Assert
+            html.Should().Contain("Rafael Nadal</h5>")
+                .And.Contain("Tenistas ·");
+            foreach (var texto in traducidos)
+            {
+                html.Should().NotContain(texto);
+            }
+        }
+
         [TestCase("en-US")]
         [TestCase("ja-JP")]
         public async Task Menu_EnInglesYJapones_NoDejaTextosFijosEnEspanol(string cultura)
