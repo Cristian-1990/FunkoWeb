@@ -12,7 +12,8 @@ public static class DatabaseInitializationExtensions
     /// <summary>
     /// Crea la base de datos y la siembra si hace falta.
     /// En Development borra el fichero y lo recrea con datos conocidos en cada arranque.
-    /// En cualquier otro entorno solo crea el esquema si no existe y no siembra nada.
+    /// En cualquier otro entorno solo crea el esquema si no existe y no siembra nada,
+    /// salvo que la configuración tenga <c>Database:Seed</c> a <c>true</c> (en Docker, <c>Database__Seed</c>).
     /// </summary>
     /// <param name="app">Aplicación construida.</param>
     /// <param name="isDevelopment">Si el entorno actual es Development.</param>
@@ -38,7 +39,7 @@ public static class DatabaseInitializationExtensions
             await identitySeeder.SeedDevelopmentUsersAsync();
         }
 
-        if (isDevelopment || app.Configuration.GetValue<bool>("DateBase:Seed") && !await  context.Categories.AnyAsync())
+        if (isDevelopment || app.Configuration.GetValue<bool>("Database:Seed") && !await  context.Categories.AnyAsync())
         {
             var seeder = scope.ServiceProvider.GetRequiredService<FunkoSeeder>();
             await seeder.SeedAsync();
