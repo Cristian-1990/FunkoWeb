@@ -5,23 +5,23 @@
 <div class="card h-100">
     <img src="@Model.Imagen" class="card-img-top" alt="Foto de @Model.Nombre" onerror="this.onerror=null; this.src='/images/funko-sin-imagen.svg'" />
     <div class="card-body">
-        <h5 class="card-title">@Model.Nombre</h5>
-        <p class="card-text text-muted">@Model.CategoriaNombre · @Model.Anio</p>
-        <p class="card-text">@ConIva(Model.PrecioReferencia).ToString("C") (IVA incl.)</p>
+        <h5 class="card-title">  @CatalogoIdioma.NombreCatalogo(Model.Nombre)</h5>
+        <p class="card-text text-muted"> @CatalogoIdioma.NombreCatalogo(Model.CategoriaNombre) · @Model.Anio</p>
+        <p class="card-text">@CatalogoIdioma.EurosCatalogo(ConIva(Model.PrecioReferencia))@Localizador["Iva"]</p>
     </div>
     <div class="card-footer d-flex gap-2">
-        <a class="btn btn-sm btn-outline-secondary" asp-page="/Detalle" asp-route-id="@Model.Id">Ver ficha</a>
+        <a class="btn btn-sm btn-outline-secondary" asp-page="/Detalle" asp-route-id="@Model.Id">@Localizador["Ficha"]</a>
         @if (User.IsInRole("Admin"))
         {
-        <a class="btn btn-sm btn-outline-primary" asp-page="/Editar" asp-route-id="@Model.Id">Editar</a>
-        <a class="btn btn-sm btn-outline-danger" asp-page="/Eliminar" asp-route-id="@Model.Id">Eliminar</a>
+        <a class="btn btn-sm btn-outline-primary" asp-page="/Editar" asp-route-id="@Model.Id">@Localizador["Editar"]</a>
+        <a class="btn btn-sm btn-outline-danger" asp-page="/Eliminar" asp-route-id="@Model.Id">@Localizador["Eliminar"]</a>
         }
         <form method="post"
               asp-page="/Carrito/Index"
               asp-page-handler="Anadir"
               asp-route-id="@Model.Id">
             <button type="submit" class="btn btn-sm btn-outline-success">
-                Añadir al carrito
+                @Localizador["Anadir"]
             </button>
         </form>
         

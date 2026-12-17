@@ -14,7 +14,9 @@ builder.Services
     .AddRazorPagesWeb()
     .AddDatabase(builder.Configuration)
     .AddServices()
-    .AddSessionState(".AspNetCore.Session.FunkoApp");
+    .AddSessionState(".AspNetCore.Session.FunkoApp", builder.Configuration["Cache:Redis"]);
+
+builder.Services.AddHealthChecks();
 
 builder.Services
     .AddAppLocalization()
@@ -52,7 +54,13 @@ if (!app.Environment.IsDevelopment())
 
 
 
-app.UseHttpsRedirection();
+//app.UseHttpsRedirection();
+
+if (!app.Configuration.GetValue<bool>(
+        "DOTNET_RUNNING_IN_CONTAINER"))
+{
+    app.UseHttpsRedirection();
+}
 
 // Sirve las imágenes subidas en ejecución: MapStaticAssets solo conoce los ficheros del build.
 // "no-cache" obliga al navegador a preguntar cada vez, así una imagen borrada no se sigue viendo.

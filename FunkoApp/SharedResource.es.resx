@@ -1,28 +1,255 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-    
-    <root>
+
+<root>
+
     <resheader name="resmimetype">
         <value>text/microsoft-resx</value>
     </resheader>
+
     <resheader name="version">
         <value>2.0</value>
     </resheader>
+
     <resheader name="reader">
         <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
+
     <resheader name="writer">
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
-    
+
     <data name="catalogo" xml:space="preserve">
-        <value>Catálogos de Funkos </value>
+        <value>Catálogo de Funkos</value>
     </data>
-    
+
     <data name="buscar" xml:space="preserve">
         <value>Buscar</value>
     </data>
-    
+
     <data name="buscarFunko" xml:space="preserve">
         <value>Buscar por nombre</value>
     </data>
-    </root>
+
+
+    <data name="Inicio" xml:space="preserve">
+        <value>Catálogo</value>
+    </data>
+
+    <data name="Nuevo" xml:space="preserve">
+        <value>Nuevo Funko</value>
+    </data>
+
+    <data name="Vacio" xml:space="preserve">
+        <value>No hay Funkos en el catálogo.</value>
+    </data>
+
+    <data name="SinResultados" xml:space="preserve">
+        <value>No hay Funkos que coincidan con «{0}».</value>
+    </data>
+
+    <data name="Foto" xml:space="preserve">
+        <value>Foto de {0}</value>
+    </data>
+
+    <data name="Iva" xml:space="preserve">
+        <value>(IVA incl.)</value>
+    </data>
+
+    <data name="Ficha" xml:space="preserve">
+        <value>Ver ficha</value>
+    </data>
+
+    <data name="Editar" xml:space="preserve">
+        <value>Editar</value>
+    </data>
+
+    <data name="Eliminar" xml:space="preserve">
+        <value>Eliminar</value>
+    </data>
+
+    <data name="Anadir" xml:space="preserve">
+        <value>Añadir al carrito</value>
+    </data>
+
+    <data name="SinCategoria" xml:space="preserve">
+        <value>No hay Funkos en esta categoría.</value>
+    </data>
+
+    <data name="Volver" xml:space="preserve">
+        <value>Volver al catálogo</value>
+    </data>
+
+    <data name="Categoria" xml:space="preserve">
+        <value>Categoría:</value>
+    </data>
+
+    <data name="Anio" xml:space="preserve">
+        <value>Año:</value>
+    </data>
+
+    <data name="Precio" xml:space="preserve">
+        <value>Precio de referencia:</value>
+    </data>
+
+    <data name="Visitas" xml:space="preserve">
+        <value>Visitas:</value>
+    </data>
+
+
+    <data name="Menu" xml:space="preserve">
+        <value>Mostrar u ocultar el menú</value>
+    </data>
+
+    <data name="Salir" xml:space="preserve">
+        <value>Salir</value>
+    </data>
+
+    <data name="Entrar" xml:space="preserve">
+        <value>Entrar</value>
+    </data>
+
+    <data name="Cuenta" xml:space="preserve">
+        <value>Crear Cuenta</value>
+    </data>
+
+    <data name="Zona" xml:space="preserve">
+        <value>Mi zona</value>
+    </data>
+
+    <data name="Carrito" xml:space="preserve">
+        <value>Carrito</value>
+    </data>
+
+    <data name="Acerca" xml:space="preserve">
+        <value>Acerca de</value>
+    </data>
+
+    <data name="Creado" xml:space="preserve">
+        <value>Funko «{0}» creado correctamente.</value>
+    </data>
+
+    <data name="Actualizado" xml:space="preserve">
+        <value>Funko «{0}» actualizado correctamente.</value>
+    </data>
+
+    <data name="Borrado" xml:space="preserve">
+        <value>Funko eliminado correctamente.</value>
+    </data>
+
+    <data name="CompraDemo" xml:space="preserve">
+        <value>Compra de demostración completada.</value>
+    </data>
+
+    <data name="ErrorVer" xml:space="preserve">
+        <value>El Funko que intentabas ver no existe.</value>
+    </data>
+
+    <data name="ErrorEditar" xml:space="preserve">
+        <value>El Funko que intentabas editar no existe.</value>
+    </data>
+
+    <data name="ErrorEditarYa" xml:space="preserve">
+        <value>El Funko que intentabas editar ya no existe.</value>
+    </data>
+
+    <data name="ErrorEliminar" xml:space="preserve">
+        <value>El Funko que intentabas eliminar no existe.</value>
+    </data>
+
+    <data name="ErrorEliminarYa" xml:space="preserve">
+        <value>El Funko que intentabas eliminar ya no existe.</value>
+    </data>
+
+
+
+    <data name="Nombre_Tenistas">
+        <value>Tenistas</value>
+    </data>
+
+    <data name="Nombre_Marvel">
+        <value>Marvel</value>
+    </data>
+
+    <data name="Nombre_Dragon Ball">
+        <value>Dragon Ball</value>
+    </data>
+
+
+
+    <data name="Nombre_Venus Williams (equipación clásica)">
+        <value>Venus Williams (equipación clásica)</value>
+    </data>
+
+    <data name="Nombre_Maria Sharapova">
+        <value>Maria Sharapova</value>
+    </data>
+
+    <data name="Nombre_John McEnroe">
+        <value>John McEnroe</value>
+    </data>
+
+    <data name="Nombre_Björn Borg">
+        <value>Björn Borg</value>
+    </data>
+
+    <data name="Nombre_Amanda Anisimova">
+        <value>Amanda Anisimova</value>
+    </data>
+
+    <data name="Nombre_Nick Kyrgios">
+        <value>Nick Kyrgios</value>
+    </data>
+
+    <data name="Nombre_Rafael Nadal">
+        <value>Rafael Nadal</value>
+    </data>
+
+    <data name="Nombre_Roger Federer">
+        <value>Roger Federer</value>
+    </data>
+
+    <data name="Nombre_Venus Williams (Pop! With Purpose)">
+        <value>Venus Williams (Pop! With Purpose)</value>
+    </data>
+
+    <data name="Nombre_Thor (Vengadores: La era de Ultrón)">
+        <value>Thor (Vengadores: La era de Ultrón)</value>
+    </data>
+
+    <data name="Nombre_Vision con Mjolnir">
+        <value>Vision con Mjolnir</value>
+    </data>
+
+    <data name="Nombre_Doctor Strange (Spider-Man mash-up)">
+        <value>Doctor Strange (Spider-Man mash-up)</value>
+    </data>
+
+    <data name="Nombre_Deadpool">
+        <value>Deadpool</value>
+    </data>
+
+    <data name="Nombre_Wolverine (Deluxe)">
+        <value>Wolverine (Deluxe)</value>
+    </data>
+
+    <data name="Nombre_Super Saiyan Goku (Kamehameha)">
+        <value>Super Saiyan Goku (Kamehameha)</value>
+    </data>
+
+    <data name="Nombre_Majin Vegeta">
+        <value>Majin Vegeta</value>
+    </data>
+
+    <data name="Nombre_Frieza">
+        <value>Frieza</value>
+    </data>
+
+    <data name="Nombre_Gohan">
+        <value>Gohan</value>
+    </data>
+
+    <data name="Nombre_Krillin">
+        <value>Krillin</value>
+    </data>
+
+</root>

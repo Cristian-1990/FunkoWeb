@@ -23,9 +23,39 @@ public static class DatabaseConfig
         var connectionString = configuration.GetConnectionString("DefaultConnection")
                                ?? DefaultConnectionString;
 
-        services.AddDbContext<FunkoDbContext>(options => options.UseSqlite(connectionString));
-        services.AddScoped<FunkoSeeder>();
-        services.AddScoped<IdentitySeeder>();
+       // services.AddDbContext<FunkoDbContext>(options => options.UseSqlite(connectionString));
+       
+       var provider = configuration["Database:Provider"] ?? "Sqlite";
+
+       services.AddDbContext<FunkoDbContext>(options =>
+       {
+           // Si el proveedor es PostgreSQL
+           if (provider.Equals("Postgres",
+                   StringComparison.OrdinalIgnoreCase))
+           {
+               options.UseNpgsql(
+                   configuration.GetConnectionString("DefaultConnection")
+                   ?? throw new InvalidOperationException(
+                       "Falta DefaultConnection para PostgreSQL."));
+           }
+
+           // Si el proveedor es SQLite
+           else if (provider.Equals("Sqlite",
+                        StringComparison.OrdinalIgnoreCase))
+           {
+               options.UseSqlite(connectionString);
+           }
+
+           // Si el proveedor es desconocido
+           else
+           {
+               throw new InvalidOperationException(
+                   $"Proveedor desconocido: {provider}");
+           }
+       });
+
+       services.AddScoped<FunkoSeeder>();
+       services.AddScoped<IdentitySeeder>();
 
         return services;
     }

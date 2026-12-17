@@ -1,0 +1,54 @@
+﻿name: funkoweb-prod
+
+services:
+
+  postgres:
+    image: postgres:17-alpine
+
+    environment:
+      POSTGRES_USER: funko
+      POSTGRES_DB: funkos
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD}"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U funko -d funkos"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  web:
+    build:
+      context: .
+      dockerfile: FunkoApp/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Database__Provider: Postgres
+      Database__Seed: "true"
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=funkos;Username=funko;Password=${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD}"
+      Cache__Redis: "redis:6379"
+    ports:
+      - "127.0.0.1:5104:8080"
+    volumes:
+      - uploads:/app/wwwroot/uploads
+      - keys:/home/appuser/.aspnet/DataProtection-Keys
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  redisdata:
+  uploads:
+  keys:

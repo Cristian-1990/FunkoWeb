@@ -1,99 +1,110 @@
-﻿@inject FunkoApp.Shared.Services.Cart.ICartService Carrito
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - FunkoApp</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/FunkoApp.styles.css" asp-append-version="true" />
-</head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container">
-                <a class="navbar-brand" asp-area="" asp-page="/Index">FunkoApp</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Mostrar u ocultar el menú">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Index">Catálogo</a>
-                        </li>
-                        
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item">
-                                <form method="post" asp-page="/Account/Salir">
-                                    <button type="submit" class="menu-logout-link">
-                                    Salir
-                                    </button>
-                                </form>
-                            </li>
-                        }
-                        else
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-page ="/Account/Login">Entrar</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text dark" asp-page="/Account/Registro">Crear Cuenta</a>
-                            </li>
-                        }
+﻿@page
+@model IndexModel
 
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-page="/Account/MiZona">
-                                Mi zona
-                            </a>
-                        </li>
+@{
+ViewData["Title"] = Localizador["Inicio"].Value;
+ViewData["VistaCacheada"] = true;
+}
 
-                        <li class="nav-item">
-                            <a class="nav-link menu-cart-link" asp-page="/Carrito/Index">
-                                Carrito
-                                @* En una página cacheada el contador se omite: leerlo tocaría la sesión de quien la pide
-                                   y enseñaría un número viejo mientras dure la caché (patrón del profe, VistaCacheada). *@
-                                @if (ViewData["VistaCacheada"] is not true)
-                                {
-                                    <span class="menu-cart-count">@Carrito.TotalUnits</span>
-                                }
-                            </a>
-                        </li>
-                        <vc:category-menu />
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-page="/AcercaDe">Acerca de</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-page="/Idioma" asp-route-lang="es-ES">ES</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-page="/Idioma" asp-route-lang="en-US">EN</a>
-                        </li>
-                        
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
+
+@if (HttpContext.Request.Cookies.ContainsKey(
+CookieTempDataProvider.CookieName))
+{
+if (TempData["Exito"] is string exito)
+{
+
+<div class="alert alert-success" role="alert">
+
+    @CatalogoIdioma.AvisoCatalogo(exito)
+
+</div>
+}
+
+if (TempData["Error"] is string error)
+{
+<div class="alert alert-danger" role="alert">
+
+    @CatalogoIdioma.AvisoCatalogo(error)
+
+</div>
+}
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    
+    <h1 class="mb-0">
+
+        @Localizador["catalogo"]
+
+    </h1>
+
+   
+    @if (User.IsInRole("Admin"))
+    {
+  
+    <a class="btn btn-primary"
+       asp-page="/Crear">
+
+        @Localizador["Nuevo"]
+
+    </a>
+    }
+
+</div>
+
+
+<form method="get" class="d-flex mb-4">
+    @if (HttpContext.Request.Query.ContainsKey("lang"))
+    {
+    <input type="hidden"
+           name="lang"
+           value="@CultureInfo.CurrentUICulture.Name" />
+    }
+    <input type="search"
+           name="busqueda"
+           value="@Model.Busqueda"
+           class="form-control me-2"
+           placeholder="@Localizador["buscarFunko"]"
+           aria-label="@Localizador["buscarFunko"]" />
+    
+    <button type="submit"
+            class="btn btn-outline-primary">
+
+        @Localizador["buscar"]
+
+    </button>
+
+</form>
+
+
+@if (Model.Funkos.Count == 0)
+{
+if (string.IsNullOrWhiteSpace(Model.Busqueda))
+{
+
+<p>@Localizador["Vacio"]</p>
+}
+else
+{
+
+<p>@Localizador["SinResultados", Model.Busqueda!]</p>
+}
+}
+else
+{
+
+<div class="row row-cols-1 row-cols-md-3 g-3">
+
+    @foreach (var funko in Model.Funkos)
+    {
+    <div class="col">
+
+        <partial name="_TarjetaFunko"
+                 model="funko" />
+
     </div>
+    }
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            2DAW &middot; 2026
-        </div>
-    </footer>
-
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-
-    @await RenderSectionAsync("Scripts", required: false)
-</body>
-</html>
+</div>
+}

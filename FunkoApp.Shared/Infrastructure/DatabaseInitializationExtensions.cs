@@ -1,5 +1,6 @@
 ﻿using FunkoApp.Shared.Data;
 using FunkoApp.Shared.Data.Seed;
+using Microsoft.EntityFrameworkCore;
 
 namespace FunkoApp.Shared.Infrastructure;
 
@@ -21,7 +22,7 @@ public static class DatabaseInitializationExtensions
         using var scope = app.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<FunkoDbContext>();
 
-        if (isDevelopment)
+        if (isDevelopment && context.Database.IsSqlite())
         {
             await context.Database.EnsureDeletedAsync();
         }
@@ -37,7 +38,7 @@ public static class DatabaseInitializationExtensions
             await identitySeeder.SeedDevelopmentUsersAsync();
         }
 
-        if (isDevelopment)
+        if (isDevelopment || app.Configuration.GetValue<bool>("DateBase:Seed") && !await  context.Categories.AnyAsync())
         {
             var seeder = scope.ServiceProvider.GetRequiredService<FunkoSeeder>();
             await seeder.SeedAsync();

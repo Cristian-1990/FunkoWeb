@@ -1,28 +1,263 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 
 <root>
+
     <resheader name="resmimetype">
         <value>text/microsoft-resx</value>
     </resheader>
+
     <resheader name="version">
         <value>2.0</value>
     </resheader>
+
     <resheader name="reader">
         <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
+
     <resheader name="writer">
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
 
-    <data name="catalogo" xml:space="preserve">
-        <value>Funko Catalog </value>
+    <!-- Catálogo y buscador -->
+
+    <data name="catalogo">
+        <value>Funko catalog</value>
     </data>
 
-    <data name="buscar" xml:space="preserve">
+    <data name="buscar">
         <value>Search</value>
     </data>
 
-    <data name="buscarFunko" xml:space="preserve">
+    <data name="buscarFunko">
         <value>Search by name</value>
     </data>
+
+    <data name="Inicio">
+        <value>Catalog</value>
+    </data>
+
+    <data name="Nuevo">
+        <value>New Funko</value>
+    </data>
+
+    <data name="Vacio">
+        <value>There are no Funkos in the catalog.</value>
+    </data>
+
+    <data name="SinResultados">
+        <value>No Funkos found for “{0}”.</value>
+    </data>
+
+    <!-- Tarjetas -->
+
+    <data name="Foto">
+        <value>Photo of {0}</value>
+    </data>
+
+    <data name="Iva">
+        <value>(VAT included)</value>
+    </data>
+
+    <data name="Ficha">
+        <value>View details</value>
+    </data>
+
+    <data name="Editar">
+        <value>Edit</value>
+    </data>
+
+    <data name="Eliminar">
+        <value>Delete</value>
+    </data>
+
+    <data name="Anadir">
+        <value>Add to cart</value>
+    </data>
+
+    <!-- Categorías y detalles -->
+
+    <data name="SinCategoria">
+        <value>There are no Funkos in this category.</value>
+    </data>
+
+    <data name="Volver">
+        <value>Back to catalog</value>
+    </data>
+
+    <data name="Categoria">
+        <value>Category:</value>
+    </data>
+
+    <data name="Anio">
+        <value>Year:</value>
+    </data>
+
+    <data name="Precio">
+        <value>Reference price:</value>
+    </data>
+
+    <data name="Visitas">
+        <value>Views:</value>
+    </data>
+
+    <!-- Menú superior -->
+
+    <data name="Menu">
+        <value>Toggle navigation</value>
+    </data>
+
+    <data name="Salir">
+        <value>Sign out</value>
+    </data>
+
+    <data name="Entrar">
+        <value>Sign in</value>
+    </data>
+
+    <data name="Cuenta">
+        <value>Create account</value>
+    </data>
+
+    <data name="Zona">
+        <value>My account</value>
+    </data>
+
+    <data name="Carrito">
+        <value>Cart</value>
+    </data>
+
+    <data name="Acerca">
+        <value>About</value>
+    </data>
+
+    <!-- Mensajes -->
+
+    <data name="Creado">
+        <value>Funko “{0}” created successfully.</value>
+    </data>
+
+    <data name="Actualizado">
+        <value>Funko “{0}” updated successfully.</value>
+    </data>
+
+    <data name="Borrado">
+        <value>Funko deleted successfully.</value>
+    </data>
+
+    <data name="CompraDemo">
+        <value>Demo purchase completed.</value>
+    </data>
+
+    <data name="ErrorVer">
+        <value>The Funko you wanted to view does not exist.</value>
+    </data>
+
+    <data name="ErrorEditar">
+        <value>The Funko you wanted to edit does not exist.</value>
+    </data>
+
+    <data name="ErrorEditarYa">
+        <value>The Funko you wanted to edit no longer exists.</value>
+    </data>
+
+    <data name="ErrorEliminar">
+        <value>The Funko you wanted to delete does not exist.</value>
+    </data>
+
+    <data name="ErrorEliminarYa">
+        <value>The Funko has already been deleted.</value>
+    </data>
+
+    <!-- Categorías -->
+
+    <data name="Nombre_Tenistas">
+        <value>Tennis players</value>
+    </data>
+
+    <data name="Nombre_Marvel">
+        <value>Marvel</value>
+    </data>
+
+    <data name="Nombre_Dragon Ball">
+        <value>Dragon Ball</value>
+    </data>
+
+    <!-- Funkos -->
+
+    <data name="Nombre_Venus Williams (equipación clásica)">
+        <value>Venus Williams (classic outfit)</value>
+    </data>
+
+    <data name="Nombre_Maria Sharapova">
+        <value>Maria Sharapova</value>
+    </data>
+
+    <data name="Nombre_John McEnroe">
+        <value>John McEnroe</value>
+    </data>
+
+    <data name="Nombre_Björn Borg">
+        <value>Björn Borg</value>
+    </data>
+
+    <data name="Nombre_Amanda Anisimova">
+        <value>Amanda Anisimova</value>
+    </data>
+
+    <data name="Nombre_Nick Kyrgios">
+        <value>Nick Kyrgios</value>
+    </data>
+
+    <data name="Nombre_Rafael Nadal">
+        <value>Rafael Nadal</value>
+    </data>
+
+    <data name="Nombre_Roger Federer">
+        <value>Roger Federer</value>
+    </data>
+
+    <data name="Nombre_Venus Williams (Pop! With Purpose)">
+        <value>Venus Williams (Pop! With Purpose)</value>
+    </data>
+
+    <data name="Nombre_Thor (Vengadores: La era de Ultrón)">
+        <value>Thor (Avengers: Age of Ultron)</value>
+    </data>
+
+    <data name="Nombre_Vision con Mjolnir">
+        <value>Vision with Mjolnir</value>
+    </data>
+
+    <data name="Nombre_Doctor Strange (Spider-Man mash-up)">
+        <value>Doctor Strange (Spider-Man mash-up)</value>
+    </data>
+
+    <data name="Nombre_Deadpool">
+        <value>Deadpool</value>
+    </data>
+
+    <data name="Nombre_Wolverine (Deluxe)">
+        <value>Wolverine (Deluxe)</value>
+    </data>
+
+    <data name="Nombre_Super Saiyan Goku (Kamehameha)">
+        <value>Super Saiyan Goku (Kamehameha)</value>
+    </data>
+
+    <data name="Nombre_Majin Vegeta">
+        <value>Majin Vegeta</value>
+    </data>
+
+    <data name="Nombre_Frieza">
+        <value>Frieza</value>
+    </data>
+
+    <data name="Nombre_Gohan">
+        <value>Gohan</value>
+    </data>
+
+    <data name="Nombre_Krillin">
+        <value>Krillin</value>
+    </data>
+
 </root>

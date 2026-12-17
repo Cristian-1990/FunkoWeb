@@ -1,0 +1,263 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+
+    <!-- Catálogo y buscador -->
+
+    <data name="catalogo">
+        <value>ファンコ カタログ</value>
+    </data>
+
+    <data name="Inicio">
+        <value>カタログ</value>
+    </data>
+
+    <data name="buscar">
+        <value>検索</value>
+    </data>
+
+    <data name="buscarFunko">
+        <value>名前で検索</value>
+    </data>
+
+    <data name="Nuevo">
+        <value>ファンコを登録</value>
+    </data>
+
+    <data name="Vacio">
+        <value>カタログに商品がありません。</value>
+    </data>
+
+    <data name="SinResultados">
+        <value>「{0}」に一致する商品はありません。</value>
+    </data>
+
+    <!-- Tarjetas -->
+
+    <data name="Foto">
+        <value>{0}の写真</value>
+    </data>
+
+    <data name="Iva">
+        <value>（税込）</value>
+    </data>
+
+    <data name="Ficha">
+        <value>詳細を見る</value>
+    </data>
+
+    <data name="Editar">
+        <value>編集</value>
+    </data>
+
+    <data name="Eliminar">
+        <value>削除</value>
+    </data>
+
+    <data name="Anadir">
+        <value>カートに入れる</value>
+    </data>
+
+    <!-- Categorías y detalles -->
+
+    <data name="SinCategoria">
+        <value>このカテゴリーには商品がありません。</value>
+    </data>
+
+    <data name="Volver">
+        <value>カタログに戻る</value>
+    </data>
+
+    <data name="Categoria">
+        <value>カテゴリー：</value>
+    </data>
+
+    <data name="Anio">
+        <value>発売年：</value>
+    </data>
+
+    <data name="Precio">
+        <value>参考価格：</value>
+    </data>
+
+    <data name="Visitas">
+        <value>閲覧数：</value>
+    </data>
+
+    <!-- Menú superior -->
+
+    <data name="Menu">
+        <value>メニューを開閉</value>
+    </data>
+
+    <data name="Salir">
+        <value>ログアウト</value>
+    </data>
+
+    <data name="Entrar">
+        <value>ログイン</value>
+    </data>
+
+    <data name="Cuenta">
+        <value>新規登録</value>
+    </data>
+
+    <data name="Zona">
+        <value>マイページ</value>
+    </data>
+
+    <data name="Carrito">
+        <value>カート</value>
+    </data>
+
+    <data name="Acerca">
+        <value>このサイトについて</value>
+    </data>
+
+    <!-- Mensajes -->
+
+    <data name="Creado">
+        <value>「{0}」を登録しました。</value>
+    </data>
+
+    <data name="Actualizado">
+        <value>「{0}」を更新しました。</value>
+    </data>
+
+    <data name="Borrado">
+        <value>商品を削除しました。</value>
+    </data>
+
+    <data name="CompraDemo">
+        <value>デモ購入が完了しました。</value>
+    </data>
+
+    <data name="ErrorVer">
+        <value>表示しようとした商品が見つかりません。</value>
+    </data>
+
+    <data name="ErrorEditar">
+        <value>編集しようとした商品が見つかりません。</value>
+    </data>
+
+    <data name="ErrorEditarYa">
+        <value>編集しようとした商品は削除されました。</value>
+    </data>
+
+    <data name="ErrorEliminar">
+        <value>削除しようとした商品が見つかりません。</value>
+    </data>
+
+    <data name="ErrorEliminarYa">
+        <value>この商品はすでに削除されています。</value>
+    </data>
+
+    <!-- Categorías -->
+
+    <data name="Nombre_Tenistas">
+        <value>テニス選手</value>
+    </data>
+
+    <data name="Nombre_Marvel">
+        <value>マーベル</value>
+    </data>
+
+    <data name="Nombre_Dragon Ball">
+        <value>ドラゴンボール</value>
+    </data>
+
+    <!-- Funkos -->
+
+    <data name="Nombre_Venus Williams (equipación clásica)">
+        <value>ビーナス・ウィリアムズ（クラシックウェア）</value>
+    </data>
+
+    <data name="Nombre_Maria Sharapova">
+        <value>マリア・シャラポワ</value>
+    </data>
+
+    <data name="Nombre_John McEnroe">
+        <value>ジョン・マッケンロー</value>
+    </data>
+
+    <data name="Nombre_Björn Borg">
+        <value>ビョルン・ボルグ</value>
+    </data>
+
+    <data name="Nombre_Amanda Anisimova">
+        <value>アマンダ・アニシモバ</value>
+    </data>
+
+    <data name="Nombre_Nick Kyrgios">
+        <value>ニック・キリオス</value>
+    </data>
+
+    <data name="Nombre_Rafael Nadal">
+        <value>ラファエル・ナダル</value>
+    </data>
+
+    <data name="Nombre_Roger Federer">
+        <value>ロジャー・フェデラー</value>
+    </data>
+
+    <data name="Nombre_Venus Williams (Pop! With Purpose)">
+        <value>ビーナス・ウィリアムズ（Pop! With Purpose）</value>
+    </data>
+
+    <data name="Nombre_Thor (Vengadores: La era de Ultrón)">
+        <value>ソー（アベンジャーズ／エイジ・オブ・ウルトロン）</value>
+    </data>
+
+    <data name="Nombre_Vision con Mjolnir">
+        <value>ヴィジョン（ムジョルニア付き）</value>
+    </data>
+
+    <data name="Nombre_Doctor Strange (Spider-Man mash-up)">
+        <value>ドクター・ストレンジ（スパイダーマンとのマッシュアップ）</value>
+    </data>
+
+    <data name="Nombre_Deadpool">
+        <value>デッドプール</value>
+    </data>
+
+    <data name="Nombre_Wolverine (Deluxe)">
+        <value>ウルヴァリン（デラックス）</value>
+    </data>
+
+    <data name="Nombre_Super Saiyan Goku (Kamehameha)">
+        <value>超サイヤ人 孫悟空（かめはめ波）</value>
+    </data>
+
+    <data name="Nombre_Majin Vegeta">
+        <value>魔人ベジータ</value>
+    </data>
+
+    <data name="Nombre_Frieza">
+        <value>フリーザ</value>
+    </data>
+
+    <data name="Nombre_Gohan">
+        <value>孫悟飯</value>
+    </data>
+
+    <data name="Nombre_Krillin">
+        <value>クリリン</value>
+    </data>
+
+</root>

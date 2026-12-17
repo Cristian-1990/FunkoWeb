@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿// ⚪ ORIGINAL
+using System.Globalization;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -7,32 +8,37 @@ namespace FunkoApp.Pages;
 
 public class IdiomaModel : PageModel
 {
-    public IActionResult OnGet(string? lang)
+    
+    public IActionResult OnGet(
+        string? lang,
+        string? retorno = null)
     {
-        CultureInfo? cultura = null;
+        
+        var cultura = lang is "en-US" or "ja-JP"
+            ? lang
+            : "es-ES";
 
-        if (!string.IsNullOrWhiteSpace(lang))
-        {
-            try
-            {
-                
-                cultura = new CultureInfo(lang);
-            }catch(CultureNotFoundException)
-            {
-                cultura = null;
-            }
-        }
-
-        if (cultura is null)
-        {
-            cultura = new CultureInfo("es-ES");
-        }
         
         Response.Cookies.Append(
+
             CookieRequestCultureProvider.DefaultCookieName,
-            CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(cultura)),
-            new CookieOptions {Expires = DateTimeOffset.UtcNow.AddYears(1)}
-            );
-        return Redirect("/");
+
+            CookieRequestCultureProvider.MakeCookieValue(
+                new RequestCulture(cultura)),
+
+            new CookieOptions
+            {
+               
+                Expires = DateTimeOffset.UtcNow.AddYears(1),
+                IsEssential = true
+            }
+        );
+
+        if (!string.IsNullOrEmpty(retorno)
+            && Url.IsLocalUrl(retorno))
+        {
+            return LocalRedirect(retorno);
+        }
+        return RedirectToPage("/Index");
     }
 }
