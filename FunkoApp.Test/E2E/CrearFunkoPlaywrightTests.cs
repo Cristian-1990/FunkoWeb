@@ -15,8 +15,8 @@ namespace FunkoApp.Test.E2E;
 /// El token antifalsificación (primera trampa de 24.3.5) no hace falta tocarlo: el formulario real lo trae
 /// y el navegador lo envía solo. Para la foto no hay fichero en el repositorio: se sube un PNG válido de 1x1
 /// construido en memoria con <see cref="FilePayload"/>.
-/// Esta prueba crea datos de verdad (un Funko y su imagen en wwwroot/images/funkos, que el .gitignore no
-/// cubre), así que limpia lo que crea: al final elimina el Funko desde la propia web, y la página de Eliminar
+/// Esta prueba crea datos de verdad (un Funko y su imagen en wwwroot/uploads/funkos, que el .gitignore
+/// ignora), así que limpia lo que crea: al final elimina el Funko desde la propia web, y la página de Eliminar
 /// borra también su imagen. El nombre lleva un identificador único para no chocar con ejecuciones anteriores.
 /// </remarks>
 [TestFixture]
@@ -65,7 +65,7 @@ public class CrearFunkoPlaywrightTests : PageTest
 
             var tarjeta = Page.Locator(".card").Filter(new() { HasText = nombre });
             await Expect(tarjeta).ToBeVisibleAsync();
-            await Expect(tarjeta.GetByRole(AriaRole.Img)).ToHaveAttributeAsync("src", new Regex("/images/funkos/.+\\.png"));
+            await Expect(tarjeta.GetByRole(AriaRole.Img)).ToHaveAttributeAsync("src", new Regex("/uploads/funkos/.+\\.png"));
         }
         finally
         {

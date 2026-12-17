@@ -75,7 +75,7 @@ flowchart LR
     Servicio --> Contexto[FunkoDbContext]
     Identidad --> Contexto
     Contexto --> BD[(SQLite)]
-    Almacen --> Disco[("wwwroot/images/funkos")]
+    Almacen --> Disco[("wwwroot/uploads/funkos")]
     Semilla["FunkoSeeder e IdentitySeeder"] -.->|solo en Development| Contexto
 ```
 
@@ -170,7 +170,8 @@ FunkoApp.slnx
 │   │   ├── Carrito/                Index
 │   │   └── Shared/                 _Layout, _TarjetaFunko, _FormularioFunko y el componente CategoryMenu
 │   ├── ViewComponents/             CategoryMenuViewComponent
-│   ├── wwwroot/images/             imagen por defecto y las de los Funkos (images/funkos)
+│   ├── wwwroot/images/             imagen por defecto y las fotos de la semilla (images/funkos)
+│   ├── wwwroot/uploads/            fotos que sube el usuario (uploads/funkos); no se versiona
 │   └── Program.cs                  índice de llamadas: solo configura y arranca
 ├── FunkoApp.Shared/                Negocio, datos y almacenamiento
 │   ├── Binders/                    DecimalModelBinder
@@ -221,7 +222,7 @@ Todo está en `FunkoApp/appsettings.json`.
 ```json
 {
   "Storage": {
-    "UploadPath": "images",
+    "UploadPath": "uploads",
     "MaxFileSize": 5242880,
     "AllowedExtensions": [ ".jpg", ".jpeg", ".png", ".gif" ]
   }
@@ -231,11 +232,16 @@ Todo está en `FunkoApp/appsettings.json`.
 | Clave | Para qué | Por defecto |
 |-------|----------|-------------|
 | `ConnectionStrings:DefaultConnection` | Fichero SQLite | `Data Source=funkos.db` |
-| `Storage:UploadPath` | Carpeta de subidas, dentro de `wwwroot` | `images` |
+| `Storage:UploadPath` | Carpeta de subidas, dentro de `wwwroot` | `uploads` |
 | `Storage:MaxFileSize` | Tamaño máximo por imagen, en bytes | 5 MB |
 | `Storage:AllowedExtensions` | Extensiones admitidas | jpg, jpeg, png, gif |
 
-Las imágenes subidas se guardan en `wwwroot/images/funkos`, junto a las de la semilla. Esa carpeta **sí está en git** (el `.gitignore` solo excluye `wwwroot/uploads`), así que una imagen subida en pruebas aparece como fichero nuevo sin versionar y no hay que añadirla.
+Hay **dos carpetas de imágenes, y no se mezclan**, como en los apuntes del profesor (`16-ficheros-almacenamiento.md`: lo que sirve el navegador y lo que guarda el servidor son mundos distintos):
+
+- `wwwroot/uploads/funkos`: las fotos que sube el usuario. Las escribe y las borra `StorageService`. El `.gitignore` la excluye.
+- `wwwroot/images/funkos`: las 16 fotos de la semilla, que son recursos de la aplicación y están en git. `StorageService.DeleteFile` solo borra dentro de la carpeta de subidas, así que **eliminar un Funko de la semilla no borra su foto**.
+
+La imagen por defecto (`wwwroot/images/funko-sin-imagen.svg`) tampoco se puede borrar por esa vía.
 
 ---
 
@@ -400,7 +406,7 @@ dotnet test --filter "TestCategory!=E2E"
 **Lo que conviene saber:**
 
 - **Sin secretos en las pruebas** (24.6): el correo y la clave del Admin se leen de las constantes de `IdentitySeeder`, no se copian.
-- **Crear Funko deja datos de verdad:** un Funko y su foto en `wwwroot/images/funkos`, carpeta que el `.gitignore` no cubre. Por eso la prueba **borra lo que crea**, también si falla a mitad, y la página de Eliminar borra la foto del disco. El nombre lleva un identificador único para no chocar entre ejecuciones.
+- **Crear Funko deja datos de verdad:** un Funko y su foto en `wwwroot/uploads/funkos`, carpeta que el `.gitignore` ignora. Aun así, la prueba **borra lo que crea**, también si falla a mitad, y la página de Eliminar borra la foto del disco. El nombre lleva un identificador único para no chocar entre ejecuciones.
 - **Se comprobó que detectan fallos:** con una clave mala, un Funko inexistente o una extensión de imagen equivocada, las pruebas caen donde deben.
 - **Decisiones nuestras (★):** la orden `TestCategory!=E2E` (es la del profesor, al revés); subir la foto como un PNG de 1×1 píxel creado en memoria, sin fichero en el repositorio; y localizar la tarjeta de un Funko por su clase `.card` y su nombre, porque la tarjeta no tiene identificador y no tocamos su código para añadirlo.
 - **Ver el carrito no exige sesión; comprar sí.** Es nuestra lectura de la pizarra del 3 de diciembre.
@@ -436,7 +442,7 @@ Dicho claro, para que no haya sorpresas:
 
 - **Pendiente o a medias:** Docker, la publicación y la integración continua no existen todavía. La internacionalización tiene recursos en español e inglés, pero solo un texto (el título del catálogo) pasa por el localizador, y no hay tercer idioma. La caché y la compresión están configuradas en `Program.cs`, pero ninguna página usa `[OutputCache]`: solo la plantilla de la página de error lleva `[ResponseCache]`.
 - **De la práctica escrita pero no de la pizarra:** el Tag Helper del sello "nuevo", las etiquetas y el estado `Activo`. `EsNovedad` y `Activo` están en el modelo, pero `Activo` no se usa y `EsNovedad` se guarda sin mostrarse en ninguna parte.
-- **Imágenes huérfanas en Development:** la base de datos se recrea en cada arranque, pero `wwwroot/images/funkos` no se limpia, así que las imágenes subidas de ejecuciones anteriores quedan sueltas. Fuera de Development la base de datos no se borra al arrancar, así que no se acumulan por esta causa.
+- **Imágenes huérfanas en Development:** la base de datos se recrea en cada arranque, pero `wwwroot/uploads/funkos` no se limpia, así que las imágenes subidas de ejecuciones anteriores quedan sueltas. Fuera de Development la base de datos no se borra al arrancar, así que no se acumulan por esta causa.
 - **Sin migraciones de EF Core:** el esquema se crea con `EnsureCreated`. Vale para este proyecto, no para uno que evolucione.
 - **Sin paginación:** el catálogo carga todos los Funkos.
 - **"Limpiar" solo existe en Crear:** en Editar el formulario viene relleno y la pizarra no deja claro qué significaría limpiarlo.
