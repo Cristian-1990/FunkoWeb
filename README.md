@@ -435,7 +435,7 @@ Los tipos van en inglés (`Funko`, `Category`) y las propiedades en español (`N
 dotnet test --filter "TestCategory!=E2E"
 ```
 
-**171 pruebas**, todas en verde, más **6 de navegador (E2E)** que necesitan la aplicación arrancada y se explican más abajo. Por eso la orden de arriba las excluye: un `dotnet test` a secas también las lanzaría y fallarían sin la aplicación. Siguen el patrón AAA, con las clases anidadas `CasosPositivos` y `CasosNegativos`.
+**179 pruebas**, todas en verde, más **6 de navegador (E2E)** que necesitan la aplicación arrancada y se explican más abajo. Por eso la orden de arriba las excluye: un `dotnet test` a secas también las lanzaría y fallarían sin la aplicación. Siguen el patrón AAA, con las clases anidadas `CasosPositivos` y `CasosNegativos`.
 
 | Nivel | Pruebas | Qué comprueban |
 |-------|:-------:|----------------|
@@ -444,7 +444,7 @@ dotnet test --filter "TestCategory!=E2E"
 | Binder de decimales | 12 | Coma y punto, valores vacíos y formas rechazadas |
 | Mappers | 10 | Entidad, DTO y formulario |
 | Páginas (`PageModel`) | 22 | Con servicio y almacén simulados con Moq |
-| **Integración** | 83 | La aplicación real por HTTP: catálogo, alta, edición y borrado, permisos de Admin, contador de visitas, caché de salida y selector de idioma |
+| **Integración** | 91 | La aplicación real por HTTP: catálogo, alta, edición y borrado, permisos de Admin, contador de visitas, caché de salida, selector de idioma y formato del precio |
 | **E2E (Playwright)** | 6 | Un navegador real contra la aplicación arrancada |
 
 No basta con comprobar lo que devuelve una página: se comprueba también **a quién llama y a quién no**. Por ejemplo, que un formulario inválido no llega al servicio, que el `GET` de Eliminar no borra nada, o que la imagen vieja solo se borra tras guardar los cambios (`Times.Never` es lo único que detecta que un cortocircuito se ha roto).
@@ -564,5 +564,6 @@ Dicho claro, para que no haya sorpresas:
 - **Imágenes huérfanas en Development:** la base de datos se recrea en cada arranque, pero `wwwroot/uploads/funkos` no se limpia, así que las imágenes subidas de ejecuciones anteriores quedan sueltas. Fuera de Development la base de datos no se borra al arrancar, así que no se acumulan por esta causa.
 - **Sin migraciones de EF Core:** el esquema se crea con `EnsureCreated`. Vale para este proyecto, no para uno que evolucione.
 - **Sin paginación:** el catálogo carga todos los Funkos.
+- **El precio sigue la cultura, también la moneda:** todas las páginas usan `ToString("C")` con la cultura activa, como en los apuntes (22.5.1): `12,10 €` en español y `$12.10` en inglés, sin convertir el importe. En japonés sale en yenes y sin decimales (`￥12`), que es lo que da esa cultura. Si la tienda cobrara en una sola moneda, habría que fijarla; los apuntes no lo piden.
 - **"Limpiar" solo existe en Crear:** en Editar el formulario viene relleno y la pizarra no deja claro qué significaría limpiarlo.
-- **Cobertura de código no medida:** hay 177 pruebas (171 más 6 E2E), pero no se ha calculado el porcentaje.
+- **Cobertura de código no medida:** hay 185 pruebas (179 más 6 E2E), pero no se ha calculado el porcentaje.
