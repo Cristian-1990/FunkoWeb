@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http;
 namespace FunkoApp.Shared.Services.Storage;
 
 /// <summary>
-/// Almacenamiento de los ficheros subidos en la carpeta <c>wwwroot/images</c>.
+/// Almacenamiento de los ficheros subidos en la carpeta <c>wwwroot/uploads</c>.
 /// Es el único sitio que escribe y borra en el disco del almacén. Los límites y la carpeta
 /// viven en la sección Storage de la configuración, no en el código.
 /// </summary>
@@ -16,7 +16,7 @@ public class StorageService(
     ILogger<StorageService> logger) : IStorageService
 {
     /// <summary>Carpeta de subidas dentro de wwwroot.</summary>
-    private readonly string _uploadPath = configuration["Storage:UploadPath"] ?? "images";
+    private readonly string _uploadPath = configuration["Storage:UploadPath"] ?? "uploads";
 
     /// <summary>Techo máximo por fichero, en bytes.</summary>
     private readonly long _maxFileSize = configuration.GetValue<long>("Storage:MaxFileSize", 5 * 1024 * 1024);

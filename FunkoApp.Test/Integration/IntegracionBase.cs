@@ -204,7 +204,7 @@ public abstract partial class IntegracionBase
     /// <summary>Ficheros de la carpeta de subidas cuyo nombre contiene el texto dado (vacío si la carpeta aún no existe).</summary>
     protected string[] FicherosSubidosQueContienen(string texto)
     {
-        var carpeta = Path.Combine(Fabrica.WebRoot, "images", "funkos");
+        var carpeta = Path.Combine(Fabrica.WebRoot, "uploads", "funkos");
         return Directory.Exists(carpeta) ? Directory.GetFiles(carpeta, $"*{texto}*") : [];
     }
 

@@ -7,8 +7,8 @@ namespace FunkoApp.Shared.Data.Seed;
 /// Semilla del catálogo. Es una clase inyectable con un <c>SeedAsync()</c> y no un método
 /// estático, para poder usar el contexto y el logger y sustituirla en los tests.
 /// Los años y los precios son datos de ejemplo, no los reales de cada figura.
-/// Las imágenes de la semilla están en <c>wwwroot/images/funkos</c>, junto a las que sube el usuario:
-/// se borran igual al eliminar el Funko.
+/// Las imágenes de la semilla están en <c>wwwroot/images/funkos</c>, como recursos de la aplicación, aparte
+/// de las que sube el usuario (<c>wwwroot/uploads/funkos</c>): eliminar un Funko de la semilla no las borra.
 /// Los Funkos sin imagen propia usan la de por defecto.
 /// </summary>
 /// <param name="context">Contexto de la base de datos.</param>

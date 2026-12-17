@@ -5,6 +5,6 @@ namespace FunkoApp.Shared.Services.Storage;
 /// </summary>
 public static class StorageFolders
 {
-    /// <summary>Imágenes de los Funkos: <c>wwwroot/images/funkos</c>.</summary>
+    /// <summary>Imágenes de los Funkos: <c>wwwroot/uploads/funkos</c>.</summary>
     public const string Funkos = "funkos";
 }

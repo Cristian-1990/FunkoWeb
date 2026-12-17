@@ -62,7 +62,7 @@ public class CrudIntegrationTests
 
             // Assert
             respuesta.StatusCode.Should().Be(HttpStatusCode.Redirect);
-            ruta.Should().StartWith("/images/funkos/").And.EndWith(".png");
+            ruta.Should().StartWith("/uploads/funkos/").And.EndWith(".png");
             File.Exists(RutaFisica(ruta!)).Should().BeTrue();
             descarga.StatusCode.Should().Be(HttpStatusCode.OK);
             descarga.Content.Headers.ContentType!.MediaType.Should().Be("image/png");
@@ -131,7 +131,7 @@ public class CrudIntegrationTests
             var html = await HtmlDeAsync($"/Editar/{id}");
 
             // Assert
-            html.Should().Contain("value=\"Funko precargado\"").And.Contain("Imagen actual").And.Contain("/images/funkos/");
+            html.Should().Contain("value=\"Funko precargado\"").And.Contain("Imagen actual").And.Contain("/uploads/funkos/");
         }
 
         [Test]
