@@ -20,7 +20,7 @@ builder.Services
     .AddAppLocalization()
     .AddCaching()
     .AddResponseCaching()
-    .AddOutputCache()
+    .AddOutputCacheConfig()
     .AddResponseCompressionCofig();
 
 builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
